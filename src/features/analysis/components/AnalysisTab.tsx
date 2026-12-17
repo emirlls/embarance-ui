@@ -5,7 +5,7 @@ import { usePermission } from '@/features/auth/appConfig';
 import { toApiError } from '@/shared/api/errors';
 import { ClaimAnalysisStatus } from '@/shared/domain/enums';
 import { Permissions } from '@/shared/domain/permissions';
-import { formatDateTime } from '@/shared/lib/format';
+import { formatDateTime, formatValue } from '@/shared/lib/format';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Panel, PanelHeader } from '@/shared/ui/panel';
@@ -77,7 +77,7 @@ export function AnalysisTab({ claimId, closed }: { claimId: string; closed: bool
               {a.keyFacts.map((f) => (
                 <Tr key={f.key}>
                   <Td className="whitespace-nowrap align-top text-ink-soft">{t(`fieldKeys.${f.key}`, { defaultValue: f.key })}</Td>
-                  <Td className="align-top font-medium">{f.value ?? '—'}</Td>
+                  <Td className="align-top font-medium">{formatValue(f.value)}</Td>
                   <Td className="align-top"><EvidenceList items={f.sources} /></Td>
                 </Tr>
               ))}

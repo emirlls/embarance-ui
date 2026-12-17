@@ -102,7 +102,7 @@ export function ClaimListPage() {
                 <tr>
                   <Th>{t('claims.fields.claimNumber')}</Th>
                   <Th>{t('claims.fields.insuredName')}</Th>
-                  <Th>{t('claims.fields.plateNumber')}</Th>
+                  <Th className="hidden xl:table-cell">{t('claims.fields.plateNumber')}</Th>
                   <Th>{t('claims.fields.status')}</Th>
                   <Th>{t('claims.fields.priority')}</Th>
                   <Th>{t('claims.fields.sla')}</Th>
@@ -119,8 +119,12 @@ export function ClaimListPage() {
                       </Link>
                       <div className="text-[13px] text-ink-faint">{claim.policyNumber ?? formatDate(claim.creationTime)}</div>
                     </Td>
-                    <Td className="min-w-32">{claim.insuredName ?? <span className="text-ink-faint">—</span>}</Td>
-                    <Td className="whitespace-nowrap">{claim.plateNumber ?? <span className="text-ink-faint">—</span>}</Td>
+                    <Td className="min-w-32">
+                      {claim.insuredName ?? <span className="text-ink-faint">—</span>}
+                      {/* On narrower screens the plate sits under the name instead of in its own column. */}
+                      {claim.plateNumber ? <div className="whitespace-nowrap text-[13px] text-ink-soft xl:hidden">{claim.plateNumber}</div> : null}
+                    </Td>
+                    <Td className="hidden whitespace-nowrap xl:table-cell">{claim.plateNumber ?? <span className="text-ink-faint">—</span>}</Td>
                     <Td><ClaimStatusBadge status={claim.status} /></Td>
                     <Td><PriorityBadge priority={claim.priority} /></Td>
                     <Td className="whitespace-nowrap"><SlaIndicator slaDueAt={claim.slaDueAt} status={claim.status} /></Td>

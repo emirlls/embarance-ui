@@ -35,3 +35,17 @@ export const formatRelative = (value: string, now = Date.now()) => {
   if (Math.abs(hours) < 48) return rtf.format(hours, 'hour');
   return rtf.format(Math.round(hours / 24), 'day');
 };
+
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}(T00:00:00(\.0+)?(Z|[+-]00:00)?)?$/;
+const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+
+/** A value read from a document: dates are shown in the user's language, everything else as read. */
+export const formatValue = (value: string | null | undefined) => {
+  if (value == null || value === '') return '—';
+  if (DATE_ONLY.test(value)) {
+    // A calendar date is stored as midnight UTC; show that day wherever the user is.
+    return new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(value.slice(0, 10)));
+  }
+  if (INSTANT.test(value)) return formatDateTime(value);
+  return value;
+};
