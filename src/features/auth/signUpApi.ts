@@ -6,6 +6,7 @@ export interface SignUpStatus {
 
 export interface SignUpInput {
   organizationCode: string;
+  userName: string;
   emailAddress: string;
   password: string;
 }

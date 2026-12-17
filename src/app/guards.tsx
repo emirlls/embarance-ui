@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, useLocation } from 'react-router';
-import { useAppConfig, useIsPlatformAdmin } from '@/features/auth/appConfig';
+import { isPlatformAdmin, useAppConfig, useIsPlatformAdmin } from '@/features/auth/appConfig';
+import { useSelectOrganization } from '@/features/organizations/useSelectOrganization';
 import { useSessionStore } from '@/shared/auth/sessionStore';
 import { Permissions } from '@/shared/domain/permissions';
 import { EmptyState, ErrorState, Skeleton } from '@/shared/ui/states';
@@ -24,6 +25,27 @@ export function RequireAuth() {
   return <Outlet />;
 }
 
+/**
+ * Lets an account in once it works in an organization; the platform administrator works in none. An organization the
+ * account no longer belongs to is dropped: the API answered for the platform side instead.
+ */
+export function RequireOrganization() {
+  const organization = useSessionStore((s) => s.organization);
+  const { data } = useAppConfig();
+  const location = useLocation();
+  const select = useSelectOrganization();
+  const stale = organization !== null && data !== undefined && data.currentTenant.id !== organization.id;
+  useEffect(() => {
+    if (stale) select(null);
+  }, [stale, select]);
+
+  if (organization === null && isPlatformAdmin(data)) return <Outlet />;
+  if (organization === null || stale) {
+    return <Navigate to="/organizations" replace state={{ from: location.pathname + location.search }} />;
+  }
+  return <Outlet />;
+}
+
 export function RequirePermission({ permission, children }: { permission: string; children: ReactNode }) {
   const { t } = useTranslation();
   const { data } = useAppConfig();
@@ -39,7 +61,7 @@ export function HomeRedirect({ children }: { children: ReactNode }) {
   const { data } = useAppConfig();
   if (isPlatformAdmin) return <Navigate to="/admin/tenants" replace />;
   if (!data?.auth.grantedPolicies[Permissions.Claims.Default]) {
-    if (data?.auth.grantedPolicies[Permissions.Users]) return <Navigate to="/admin/users" replace />;
+    if (data?.auth.grantedPolicies[Permissions.Members]) return <Navigate to="/admin/members" replace />;
   }
   return children;
 }

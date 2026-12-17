@@ -7,7 +7,7 @@ vi.mock('./oauthClient', () => ({ requestRefreshToken: vi.fn(), requestPasswordT
 const refreshMock = vi.mocked(requestRefreshToken);
 
 const signIn = (expiresInMs: number) =>
-  useSessionStore.getState().set({ accessToken: 'old', refreshToken: 'r1', expiresAt: Date.now() + expiresInMs, tenant: 'demo' });
+  useSessionStore.getState().set({ accessToken: 'old', refreshToken: 'r1', expiresAt: Date.now() + expiresInMs });
 
 describe('tokenManager', () => {
   beforeEach(() => {
@@ -29,7 +29,7 @@ describe('tokenManager', () => {
 
     expect(tokens).toEqual(['new', 'new', 'new']);
     expect(refreshMock).toHaveBeenCalledTimes(1);
-    expect(refreshMock).toHaveBeenCalledWith('r1', 'demo');
+    expect(refreshMock).toHaveBeenCalledWith('r1');
     expect(useSessionStore.getState().session?.refreshToken).toBe('r1');
   });
 

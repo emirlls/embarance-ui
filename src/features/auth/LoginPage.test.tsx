@@ -15,10 +15,9 @@ const tokenMock = vi.mocked(requestPasswordToken);
 const failWith = (status: number) =>
   new AxiosError('failed', 'ERR_BAD_REQUEST', undefined, undefined, { status, data: {}, headers: {}, statusText: '', config: {} } as AxiosResponse);
 
-const submit = async (tenant: string) => {
+const submit = async (userName = 'emir.leylek') => {
   const user = userEvent.setup();
-  if (tenant) await user.type(screen.getByLabelText('Organizasyon kodu'), tenant);
-  await user.type(screen.getByLabelText('Kullanıcı adı veya e-posta'), 'ayse');
+  await user.type(screen.getByLabelText('Kullanıcı adı veya e-posta'), userName);
   await user.type(screen.getByLabelText('Parola'), 'secret');
   await user.click(screen.getByRole('button', { name: 'Oturum aç' }));
 };
@@ -26,27 +25,31 @@ const submit = async (tenant: string) => {
 describe('LoginPage', () => {
   beforeEach(async () => {
     tokenMock.mockReset();
-    useSessionStore.setState({ session: null, signedOut: false });
+    useSessionStore.setState({ session: null, organization: null, signedOut: false });
     await i18n.changeLanguage('tr');
   });
 
+  it('asks only for the user name or e-mail address and the password', () => {
+    renderWithProviders(<LoginPage />);
+    expect(screen.queryByLabelText('Organizasyon kodu')).not.toBeInTheDocument();
+  });
+
   it.each([
-    [404, 'Bu kodla bir organizasyon bulunamadı. Kodu kontrol edin.'],
     [400, 'Kullanıcı adı veya parola hatalı.'],
     [429, 'Çok fazla deneme yapıldı. Bir dakika bekleyip tekrar deneyin.'],
   ])('explains a %i answer', async (status, message) => {
     tokenMock.mockRejectedValue(failWith(status));
     renderWithProviders(<LoginPage />);
-    await submit('yok-boyle-kurum');
+    await submit();
     expect(await screen.findByText(message)).toBeInTheDocument();
   });
 
-  it('signs in to the organization typed and remembers it for next time', async () => {
+  it('signs the account in without an organization, to be picked next', async () => {
     tokenMock.mockResolvedValue({ access_token: 't', refresh_token: 'r', expires_in: 3600 });
     renderWithProviders(<LoginPage />);
-    await submit(' demo-sigorta ');
-    expect(tokenMock).toHaveBeenCalledWith('ayse', 'secret', 'demo-sigorta');
-    expect(useSessionStore.getState().session?.tenant).toBe('demo-sigorta');
-    expect(localStorage.getItem('embarance.lastTenant')).toBe('demo-sigorta');
+    await submit(' emir.leylek ');
+    expect(tokenMock).toHaveBeenCalledWith('emir.leylek', 'secret');
+    expect(useSessionStore.getState().session?.accessToken).toBe('t');
+    expect(useSessionStore.getState().organization).toBeNull();
   });
 });

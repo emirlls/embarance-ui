@@ -14,7 +14,6 @@ import { useSignIn } from './session';
 import { getSignUpStatus, signUpStatusKey } from './signUpApi';
 
 const schema = z.object({
-  tenant: z.string().max(64),
   userName: z.string().trim().min(1),
   password: z.string().min(1),
 });
@@ -25,7 +24,6 @@ type FormValues = z.infer<typeof schema>;
 const signInErrorKey = (error: unknown) => {
   if (!axios.isAxiosError(error) || !error.response) return 'login.errors.network';
   const status = error.response.status;
-  if (status === 404) return 'login.errors.tenantNotFound';
   if (status === 429) return 'login.errors.tooManyAttempts';
   if (status === 400) return 'login.errors.invalidCredentials';
   return 'login.errors.unexpected';
@@ -41,7 +39,7 @@ export function LoginPage() {
   const signUpOpen = useQuery({ queryKey: signUpStatusKey, queryFn: getSignUpStatus }).data?.isEnabled === true;
   const { register, handleSubmit, formState } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { tenant: localStorage.getItem('embarance.lastTenant') ?? '', userName: '', password: '' },
+    defaultValues: { userName: '', password: '' },
   });
 
   if (signedIn) return <Navigate to="/" replace />;
@@ -50,7 +48,6 @@ export function LoginPage() {
     setErrorKey(null);
     try {
       await signIn(values);
-      localStorage.setItem('embarance.lastTenant', values.tenant.trim());
       const from = (location.state as { from?: string } | null)?.from;
       navigate(from ?? '/', { replace: true });
     } catch (error) {
@@ -63,11 +60,8 @@ export function LoginPage() {
       <h1 className="text-[22px]">{t('login.title')}</h1>
       <p className="mt-1 text-ink-soft">{t('login.subtitle')}</p>
       <form className="mt-6 flex flex-col gap-4" onSubmit={onSubmit} noValidate>
-        <Field label={t('login.tenant')} htmlFor="tenant" hint={t('login.tenantHint')}>
-          <Input id="tenant" autoComplete="organization" autoCapitalize="none" spellCheck={false} {...register('tenant')} />
-        </Field>
         <Field label={t('login.userName')} htmlFor="userName" error={formState.errors.userName && t('validation.required')}>
-          <Input id="userName" autoComplete="username" aria-invalid={!!formState.errors.userName} {...register('userName')} />
+          <Input id="userName" autoComplete="username" autoCapitalize="none" spellCheck={false} aria-invalid={!!formState.errors.userName} {...register('userName')} />
         </Field>
         <Field label={t('login.password')} htmlFor="password" error={formState.errors.password && t('validation.required')}>
           <Input id="password" type="password" autoComplete="current-password" aria-invalid={!!formState.errors.password} {...register('password')} />

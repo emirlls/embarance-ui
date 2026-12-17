@@ -33,7 +33,7 @@
   },
   "login": {
     "title": "Sign in",
-    "subtitle": "Sign in to reach your claim files.",
+    "subtitle": "Sign in with your user name or e-mail address and your password.",
     "tenant": "Organization code",
     "tenantHint": "For example leylek-sigorta. Leave empty if you are the platform administrator.",
     "userName": "User name or e-mail",
@@ -69,7 +69,9 @@
     "signOut": "Sign out",
     "platformAdmin": "Platform administrator",
     "account": "My account",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "members": "Members",
+    "switchOrganization": "Switch organization"
   },
   "sla": {
     "overdue": "Overdue ({{when}})"
@@ -374,7 +376,7 @@
     "description": "Insurers and adjusting firms that use the platform.",
     "new": "New organization",
     "newTitle": "New organization",
-    "newDescription": "The organization opens with the administrator account you enter; that administrator adds its users.",
+    "newDescription": "If an account has this e-mail address, it becomes the organization administrator; otherwise a new account opens with the e-mail address as its user name.",
     "create": "Open organization",
     "created": "{{name}} opened.",
     "name": "Organization name",
@@ -391,7 +393,8 @@
     "deleteTitle": "Delete {{name}}?",
     "deleteDetail": "Its users can no longer sign in. This cannot be undone.",
     "deleteConfirm": "Delete organization",
-    "deleted": "{{name}} deleted."
+    "deleted": "{{name}} deleted.",
+    "adminPasswordHint": "Used only when a new account opens. At least 8 characters with upper and lower case letters, a digit and a symbol."
   },
   "users": {
     "title": "Users",
@@ -428,7 +431,7 @@
   "roles": {
     "TenantAdmin": {
       "name": "Organization administrator",
-      "description": "Manages users, roles and organization settings."
+      "description": "Manages members, roles and organization settings."
     },
     "ClaimsManager": {
       "name": "Claims manager",
@@ -659,9 +662,9 @@
   },
   "register": {
     "title": "Open your organization",
-    "subtitle": "Start uploading claim files in a few minutes. You become the organization administrator.",
+    "subtitle": "Open your account and your organization together; you become the organization administrator.",
     "organizationCode": "Organization code",
-    "organizationCodeHint": "You sign in with this code. Lowercase letters, digits and hyphens.",
+    "organizationCodeHint": "The code your organization goes by. Lowercase letters, digits and hyphens.",
     "email": "E-mail",
     "passwordHint": "At least 6 characters, with an uppercase and a lowercase letter, a digit and a symbol.",
     "repeatPassword": "Repeat password",
@@ -675,8 +678,11 @@
       "passwordsDiffer": "The passwords do not match.",
       "codeTaken": "This organization code is in use.",
       "tooMany": "Too many attempts. Wait a minute and try again.",
-      "unexpected": "Could not open the organization. Try again."
-    }
+      "unexpected": "Could not open the organization. Try again.",
+      "userNameRules": "At least 3 characters of letters, digits, dots, hyphens and underscores, starting and ending with a letter or digit."
+    },
+    "userName": "User name",
+    "userNameHint": "You sign in with this or your e-mail address. Letters, digits, dots, hyphens and underscores."
   },
   "welcome": {
     "pageTitle": "A document and decision console for claim files",
@@ -781,13 +787,13 @@
       "intro": "What a new organization does on its first day, in order.",
       "signUp": {
         "title": "Open your organization",
-        "text": "Choose an organization code; you become its administrator. You sign in with this code.",
+        "text": "Choose your user name and an organization code; you become the organization administrator. Afterwards you sign in with just your user name and password.",
         "where": "Sign-up screen"
       },
       "team": {
         "title": "Add your team",
-        "text": "Create users with the claims manager, adjuster, document operator and auditor roles.",
-        "where": "Administration, Users"
+        "text": "Open new accounts for your team, or add people who already have an account elsewhere; give each their role.",
+        "where": "Administration, Members"
       },
       "requirements": {
         "title": "Set the required documents",
@@ -844,5 +850,39 @@
     "title": "There is no page at this address",
     "detail": "The link may be old, or the address may be mistyped.",
     "home": "Back to the start page"
+  },
+  "organizations": {
+    "title": "Choose an organization",
+    "subtitle": "Your account belongs to more than one organization. Choose the one to work in; you can switch later from the menu.",
+    "current": "Open now",
+    "last": "Last used",
+    "open": "Open a new organization",
+    "codeHint": "Lowercase letters, digits and hyphens. You become its administrator.",
+    "none": "You are not a member of any organization yet",
+    "noneOpen": "Open your own organization, or ask your organization administrator to add you.",
+    "noneAsk": "Ask your organization administrator to add you; once added, you will find it here."
+  },
+  "members": {
+    "title": "Members",
+    "description": "Who works in your organization and with which role. Accounts belong to their owners; only the membership changes here.",
+    "addTitle": "Add member",
+    "newAccount": "New account",
+    "existingAccount": "Existing account",
+    "existingHint": "Someone who already has an account in another organization.",
+    "createAccount": "Open account and add",
+    "add": "Add",
+    "role": "Role",
+    "roleOf": "Role of {{name}}",
+    "joinedAt": "Joined",
+    "removedBadge": "Removed",
+    "remove": "Remove",
+    "restore": "Bring back",
+    "removeTitle": "Remove {{name}}?",
+    "removeDetail": "They can no longer work in this organization; their account and other memberships stay as they are. You can bring them back later.",
+    "removeConfirm": "Remove",
+    "added": "{{name}} joined the organization.",
+    "removed": "{{name}} was removed.",
+    "restored": "{{name}} is a member again.",
+    "roleChanged": "{{name}} is now {{role}}."
   }
 }
