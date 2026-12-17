@@ -157,11 +157,11 @@ export function DocumentReviewPage() {
             <div className="flex items-center justify-between border-b border-line px-3 py-2">
               <div role="group" aria-label={t('review.viewMode')} className="inline-flex rounded-control border border-line p-0.5">
                 {canDownload ? (
-                  <button type="button" aria-pressed={mode === 'document'} onClick={() => setMode('document')} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] px-2.5 py-1 text-[13px] aria-pressed:bg-petrol aria-pressed:text-white">
+                  <button type="button" aria-pressed={mode === 'document'} onClick={() => setMode('document')} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] px-2.5 py-1 text-[13px] aria-pressed:bg-petrol aria-pressed:text-on-petrol">
                     <FileText className="size-3.5" />{t('review.modeDocument')}
                   </button>
                 ) : null}
-                <button type="button" aria-pressed={mode === 'text'} onClick={() => setMode('text')} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] px-2.5 py-1 text-[13px] aria-pressed:bg-petrol aria-pressed:text-white">
+                <button type="button" aria-pressed={mode === 'text'} onClick={() => setMode('text')} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] px-2.5 py-1 text-[13px] aria-pressed:bg-petrol aria-pressed:text-on-petrol">
                   <ScanText className="size-3.5" />{t('review.modeText')}
                 </button>
               </div>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { usePermission } from '@/features/auth/appConfig';
+import { SignUpSettingPanel } from '@/features/platform/SignUpSettingPanel';
 import { toApiError } from '@/shared/api/errors';
 import { http } from '@/shared/api/http';
 import { DefaultPageSize, pageOf, type PagedResult } from '@/shared/api/paging';
@@ -89,6 +90,7 @@ export function TenantsPage() {
   const [editing, setEditing] = useState<Tenant | 'new' | null>(null);
   const [deleting, setDeleting] = useState<Tenant | null>(null);
   const filter = useDebounced(search.trim());
+  const canManagePlatform = usePermission(Permissions.PlatformSettings);
   const can = { create: usePermission(Permissions.TenantsCreate), update: usePermission(Permissions.TenantsUpdate), remove: usePermission(Permissions.TenantsDelete) };
 
   const tenants = useQuery({
@@ -115,6 +117,7 @@ export function TenantsPage() {
   return (
     <>
       <PageHeader title={t('tenants.title')} description={t('tenants.description')} actions={can.create ? <Button onClick={() => setEditing('new')}><Plus />{t('tenants.new')}</Button> : null} />
+      {canManagePlatform ? <SignUpSettingPanel /> : null}
       <Panel>
         <div className="border-b border-line p-3">
           <label className="relative block max-w-sm">

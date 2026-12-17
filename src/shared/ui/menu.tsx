@@ -5,10 +5,15 @@ import { cn } from '@/shared/lib/cn';
 export const Menu = DropdownMenu.Root;
 export const MenuTrigger = DropdownMenu.Trigger;
 
-export function MenuContent({ children, className }: { children: ReactNode; className?: string }) {
+export function MenuContent({ children, className, side = 'bottom', align = 'end' }: {
+  children: ReactNode;
+  className?: string;
+  side?: 'top' | 'bottom';
+  align?: 'start' | 'end';
+}) {
   return (
     <DropdownMenu.Portal>
-      <DropdownMenu.Content align="end" sideOffset={4} className={cn('z-50 min-w-44 rounded-control border border-line bg-surface p-1', className)}>
+      <DropdownMenu.Content side={side} align={align} sideOffset={4} className={cn('z-50 min-w-44 rounded-control border border-line bg-surface p-1', className)}>
         {children}
       </DropdownMenu.Content>
     </DropdownMenu.Portal>

@@ -14,7 +14,8 @@ const renderAt = (path: string) => {
   const router = createMemoryRouter(
     [
       { path: '/login', element: <LoginProbe /> },
-      { element: <RequireAuth />, children: [{ path: '/claims', element: <p>claims</p> }] },
+      { path: '/welcome', element: <p>welcome</p> },
+      { element: <RequireAuth />, children: [{ path: '/', element: <p>home</p> }, { path: '/claims', element: <p>claims</p> }] },
     ],
     { initialEntries: [path] },
   );
@@ -39,5 +40,10 @@ describe('RequireAuth', () => {
     useSessionStore.getState().clear('signedOut');
     renderAt('/claims');
     expect(screen.getByText('from: none')).toBeInTheDocument();
+  });
+
+  it('shows a visitor the introduction instead of the sign-in form at the start address', () => {
+    renderAt('/');
+    expect(screen.getByText('welcome')).toBeInTheDocument();
   });
 });

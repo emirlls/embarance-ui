@@ -14,6 +14,8 @@ export function RequireAuth() {
   const config = useAppConfig();
 
   if (!signedIn) {
+    // A visitor at the start address meets the product first.
+    if (location.pathname === '/' && !location.search) return <Navigate to="/welcome" replace />;
     // An expired session returns to the same page after signing in again; a sign-out starts afresh.
     return <Navigate to="/login" replace state={signedOut ? null : { from: location.pathname + location.search }} />;
   }

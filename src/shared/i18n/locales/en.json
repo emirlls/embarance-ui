@@ -34,8 +34,8 @@
   "login": {
     "title": "Sign in",
     "subtitle": "Sign in to reach your claim files.",
-    "tenant": "Organization",
-    "tenantHint": "Leave empty if you are the platform administrator.",
+    "tenant": "Organization code",
+    "tenantHint": "For example demo-sigorta. Leave empty if you are the platform administrator.",
     "userName": "User name or e-mail",
     "password": "Password",
     "submit": "Sign in",
@@ -44,11 +44,13 @@
     "footer": "Embarance claim operations",
     "errors": {
       "invalidCredentials": "The user name or password is wrong.",
-      "tenantNotFound": "No organization has this name. Check the organization name.",
+      "tenantNotFound": "No organization has this code. Check the code.",
       "tooManyAttempts": "Too many attempts. Wait a minute and try again.",
       "network": "Could not reach the server. Check your connection.",
       "unexpected": "Could not sign in. Try again."
-    }
+    },
+    "noAccount": "No organization yet?",
+    "openOrganization": "Open your organization"
   },
   "nav": {
     "main": "Main menu",
@@ -65,7 +67,9 @@
     "pilotReport": "Pilot report",
     "auditLog": "Audit log",
     "signOut": "Sign out",
-    "platformAdmin": "Platform administrator"
+    "platformAdmin": "Platform administrator",
+    "account": "My account",
+    "closeMenu": "Close menu"
   },
   "sla": {
     "overdue": "Overdue ({{when}})"
@@ -643,5 +647,202 @@
     "ValueMismatch": "Values differ between documents",
     "OwnerMismatch": "Registration owner differs from the insured",
     "MultipleAmounts": "More than one amount"
+  },
+  "preferences": {
+    "theme": "Theme",
+    "themeLight": "Light theme",
+    "themeDark": "Dark theme",
+    "themeSystem": "System theme"
+  },
+  "auth": {
+    "backToWelcome": "About Embarance"
+  },
+  "register": {
+    "title": "Open your organization",
+    "subtitle": "Start uploading claim files in a few minutes. You become the organization administrator.",
+    "organizationCode": "Organization code",
+    "organizationCodeHint": "You sign in with this code. Lowercase letters, digits and hyphens.",
+    "email": "E-mail",
+    "passwordHint": "At least 6 characters, with an uppercase and a lowercase letter, a digit and a symbol.",
+    "repeatPassword": "Repeat password",
+    "submit": "Open organization",
+    "haveAccount": "Already have an account?",
+    "closed": "Signing up new organizations is turned off",
+    "closedDetail": "The platform administrator can open your organization. If you have an account, sign in.",
+    "errors": {
+      "codeRules": "At least 3 characters of lowercase letters, digits and hyphens, not starting or ending with a hyphen.",
+      "email": "Enter a valid e-mail address.",
+      "passwordsDiffer": "The passwords do not match.",
+      "codeTaken": "This organization code is in use.",
+      "tooMany": "Too many attempts. Wait a minute and try again.",
+      "unexpected": "Could not open the organization. Try again."
+    }
+  },
+  "welcome": {
+    "pageTitle": "A document and decision console for claim files",
+    "openConsole": "Back to the console",
+    "nav": {
+      "label": "Page sections",
+      "journey": "How it works",
+      "screens": "Screens",
+      "trust": "What to rely on",
+      "guide": "Quick guide"
+    },
+    "hero": {
+      "title": "Every value in a claim file comes with where it was read.",
+      "text": "Embarance reads accident reports, registrations, policies and invoices, picks out plates, dates and amounts, and shows missing documents and values that disagree between documents. Your team sees every value at its source and makes the final call.",
+      "note": "Documents are processed on your own server; the AI model sends nothing outside."
+    },
+    "specimen": {
+      "label": "Two values marked on an accident report, and the field panel that shows where each value was read.",
+      "documentTitle": "Accident report",
+      "pageLabel": "Page 1 of 2",
+      "line1": "Vehicle A, plate",
+      "line2": "was turning right at the junction when it hit vehicle B.",
+      "line3": "Date of the incident:",
+      "date": "12 March 2026",
+      "source1": "Accident report, page 1",
+      "finding": "The registration owner differs from the insured: your call.",
+      "caption": "Accident report, page 1",
+      "before": "Vehicle plate",
+      "after": "was read and compared with the registration."
+    },
+    "journey": {
+      "title": "How a claim file moves through Embarance",
+      "intro": "Every file goes through the same five steps. The machine reads and compares; the decision always stays with a person.",
+      "open": {
+        "title": "Open the file",
+        "text": "Create a claim file with the policy number and plate, and assign who owns it."
+      },
+      "upload": {
+        "title": "Upload the documents",
+        "text": "Report, registration, licence, expert report, invoice: PDF or photo."
+      },
+      "read": {
+        "title": "Values are read",
+        "text": "The document type is recognised; plate, dates, chassis and amounts are picked out with their page."
+      },
+      "flag": {
+        "title": "Gaps and mismatches surface",
+        "text": "Required documents, missing fields and values that differ between documents are listed on the file."
+      },
+      "decide": {
+        "title": "A person decides",
+        "text": "Confirm or correct values, settle mismatches and take the file to a decision."
+      }
+    },
+    "screens": {
+      "title": "A look at the screens",
+      "intro": "These come from Embarance running on sample data, shown light or dark to match your theme.",
+      "caption": "Sample data; no real people or vehicles.",
+      "review": {
+        "title": "Document review",
+        "text": "Pick a field and see where it was read, marked in yellow.",
+        "alt": "Document review screen: the page on the left, the read fields with their confidence on the right."
+      },
+      "analysis": {
+        "title": "Claim analysis",
+        "text": "Missing documents, missing fields and mismatches, each with its evidence.",
+        "alt": "The gaps and mismatches tab of a claim file."
+      },
+      "dashboard": {
+        "title": "Dashboard",
+        "text": "What needs attention today: waiting reviews, nearing deadlines, documents that failed.",
+        "alt": "Dashboard with open claim counts and the status breakdown."
+      },
+      "queue": {
+        "title": "Review queue",
+        "text": "Values and documents waiting for a decision, oldest first.",
+        "alt": "List of documents waiting for review."
+      }
+    },
+    "trust": {
+      "title": "What you can rely on",
+      "intro": "Claim files carry personal data. Embarance is built on that assumption.",
+      "local": {
+        "title": "Documents stay on your server",
+        "text": "Text reading and the AI model run on the server Embarance runs on; documents are not sent to any third-party service."
+      },
+      "masked": {
+        "title": "Personal data is masked",
+        "text": "Values such as national id numbers appear masked to those without access and in the logs."
+      },
+      "human": {
+        "title": "A person makes the final call",
+        "text": "The model suggests values; confirming, correcting and rejecting stay with your team. A read value never changes silently."
+      },
+      "audit": {
+        "title": "Every decision is on record",
+        "text": "Who confirmed, corrected or closed what and when, on the claim timeline and in the audit log."
+      }
+    },
+    "guide": {
+      "title": "Quick guide",
+      "intro": "What a new organization does on its first day, in order.",
+      "signUp": {
+        "title": "Open your organization",
+        "text": "Choose an organization code; you become its administrator. You sign in with this code.",
+        "where": "Sign-up screen"
+      },
+      "team": {
+        "title": "Add your team",
+        "text": "Create users with the claims manager, adjuster, document operator and auditor roles.",
+        "where": "Administration, Users"
+      },
+      "requirements": {
+        "title": "Set the required documents",
+        "text": "Decide which documents and fields every file needs; gaps are found against this.",
+        "where": "Administration, Required documents"
+      },
+      "claim": {
+        "title": "Open a file and upload documents",
+        "text": "Documents are queued and read within minutes; follow their state on the file.",
+        "where": "Claims"
+      },
+      "review": {
+        "title": "Review the read values",
+        "text": "Fields the model is unsure of go to the review queue; confirm or correct each at its source.",
+        "where": "Review queue"
+      },
+      "close": {
+        "title": "Settle gaps and mismatches",
+        "text": "Confirm a mismatch or dismiss it as a false alarm, add tasks and notes, and take the file to a decision.",
+        "where": "Claim detail"
+      }
+    },
+    "cta": {
+      "title": "Open your first file today",
+      "text": "Open your organization, upload a few documents and see the read values at their source."
+    }
+  },
+  "account": {
+    "title": "My account",
+    "description": "Your name, contact details and password.",
+    "profile": "Profile",
+    "userName": "User name",
+    "userNameHint": "The user name cannot change; you can also sign in with your e-mail.",
+    "name": "First name",
+    "surname": "Last name",
+    "phone": "Phone",
+    "saveProfile": "Save profile",
+    "profileSaved": "Profile saved.",
+    "password": "Password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "repeatNewPassword": "Repeat new password",
+    "changePassword": "Change password",
+    "passwordChanged": "Your password was changed."
+  },
+  "platform": {
+    "signUpLabel": "Anyone can sign up and open their own organization",
+    "signUpOnDetail": "Sign-up is open: visitors open their organization and become its administrator.",
+    "signUpOffDetail": "Sign-up is closed: only you open organizations.",
+    "signUpOpened": "Organization sign-up is open.",
+    "signUpClosed": "Organization sign-up is closed."
+  },
+  "notFound": {
+    "title": "There is no page at this address",
+    "detail": "The link may be old, or the address may be mistyped.",
+    "home": "Back to the start page"
   }
 }
