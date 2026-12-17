@@ -1,0 +1,61 @@
+import { lazy, Suspense, type ReactNode } from 'react';
+import { createBrowserRouter, Navigate } from 'react-router';
+import { ReviewQueuePage } from '@/features/analysis/pages/ReviewQueuePage';
+import { LoginPage } from '@/features/auth/LoginPage';
+import { ClaimDetailPage } from '@/features/claims/pages/ClaimDetailPage';
+import { ClaimListPage } from '@/features/claims/pages/ClaimListPage';
+import { DashboardPage } from '@/features/dashboard/DashboardPage';
+import { MyTasksPage } from '@/features/work/pages/MyTasksPage';
+import { Permissions } from '@/shared/domain/permissions';
+import { Skeleton } from '@/shared/ui/states';
+import { HomeRedirect, RequireAuth, RequirePermission } from './guards';
+import { AppShell } from './layouts/AppShell';
+import { RouteError } from './RouteError';
+
+// Screens most people open rarely, and the document viewer with its PDF engine, load on first use.
+const DocumentReviewPage = lazy(() => import('@/features/documents/pages/DocumentReviewPage').then((m) => ({ default: m.DocumentReviewPage })));
+const TenantsPage = lazy(() => import('@/features/admin/TenantsPage').then((m) => ({ default: m.TenantsPage })));
+const UsersPage = lazy(() => import('@/features/admin/UsersPage').then((m) => ({ default: m.UsersPage })));
+const RequirementsPage = lazy(() => import('@/features/admin/RequirementsPage').then((m) => ({ default: m.RequirementsPage })));
+const PilotReportPage = lazy(() => import('@/features/admin/PilotReportPage').then((m) => ({ default: m.PilotReportPage })));
+const AuditLogPage = lazy(() => import('@/features/audit/AuditLogPage').then((m) => ({ default: m.AuditLogPage })));
+
+const guarded = (permission: string, element: ReactNode) => (
+  <RequirePermission permission={permission}>
+    <Suspense fallback={<Skeleton className="h-40" />}>{element}</Suspense>
+  </RequirePermission>
+);
+
+export const routes = [
+  { path: '/login', element: <LoginPage /> },
+  {
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <AppShell />,
+        children: [
+          {
+            // A screen that crashes shows an error inside the shell, so the menu stays usable.
+            errorElement: <RouteError />,
+            children: [
+            { path: '/', element: <HomeRedirect>{guarded(Permissions.Claims.Default, <DashboardPage />)}</HomeRedirect> },
+            { path: '/claims', element: guarded(Permissions.Claims.Default, <ClaimListPage />) },
+            { path: '/claims/:claimId', element: guarded(Permissions.Claims.Default, <ClaimDetailPage />) },
+            { path: '/documents/:documentId', element: guarded(Permissions.Documents.Default, <DocumentReviewPage />) },
+            { path: '/review-queue', element: guarded(Permissions.Claims.Default, <ReviewQueuePage />) },
+            { path: '/my-tasks', element: guarded(Permissions.Claims.Default, <MyTasksPage />) },
+            { path: '/admin/tenants', element: guarded(Permissions.Tenants, <TenantsPage />) },
+            { path: '/admin/users', element: guarded(Permissions.Users, <UsersPage />) },
+            { path: '/admin/requirements', element: guarded(Permissions.Claims.ManageRequirements, <RequirementsPage />) },
+            { path: '/admin/pilot-report', element: guarded(Permissions.Reports, <PilotReportPage />) },
+            { path: '/admin/audit-log', element: guarded(Permissions.AuditLogs, <AuditLogPage />) },
+            { path: '*', element: <Navigate to="/" replace /> },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+];
+
+export const router = createBrowserRouter(routes);
