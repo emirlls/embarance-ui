@@ -99,7 +99,7 @@ export function PageText({ page, quote }: { page: DocumentPage | undefined; quot
   return (
     <pre className="whitespace-pre-wrap break-words p-6 font-sans leading-relaxed text-ink">
       {segments.map((s, i) => s.marked
-        ? <mark key={i} ref={mark} className="rounded-[2px] bg-marker px-0.5 text-ink">{s.text}</mark>
+        ? <mark key={i} ref={mark} className="rounded-[2px] bg-marker px-0.5 text-on-marker">{s.text}</mark>
         : <span key={i}>{s.text}</span>)}
     </pre>
   );

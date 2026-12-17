@@ -5,6 +5,7 @@ import { useUserName } from '@/features/users/userLookup';
 import { ClaimStatusBadge, PriorityBadge, SlaIndicator } from '@/shared/domain/badges';
 import { ClaimStatus, enumKey } from '@/shared/domain/enums';
 import { formatNumber, formatRelative } from '@/shared/lib/format';
+import { useCountUp } from '@/shared/lib/useCountUp';
 import { cn } from '@/shared/lib/cn';
 import { PageHeader, Panel, PanelHeader } from '@/shared/ui/panel';
 import { EmptyState, ErrorState, LoadingRows } from '@/shared/ui/states';
@@ -38,12 +39,23 @@ function Attention({ dashboard }: { dashboard: Dashboard }) {
       {items.map((item) => (
         <Link key={item.label} to={item.to} className="flex flex-col gap-1 px-5 py-4 hover:bg-paper">
           <span className={cn('text-[28px] font-semibold leading-none', item.alert ? 'text-risk' : item.value > 0 ? 'text-ink' : 'text-ink-faint')}>
-            {formatNumber(item.value)}
+            <CountUp value={item.value} />
           </span>
           <span className="text-ink-soft">{item.label}</span>
         </Link>
       ))}
     </Panel>
+  );
+}
+
+/** Counts once to the number, so a changed figure catches the eye; screen readers get the final value. */
+function CountUp({ value }: { value: number }) {
+  const shown = useCountUp(value);
+  return (
+    <>
+      <span aria-hidden>{formatNumber(shown)}</span>
+      <span className="sr-only">{formatNumber(value)}</span>
+    </>
   );
 }
 
@@ -113,7 +125,7 @@ export function DashboardPage() {
                   <tbody>
                     {dashboard.data.recentClaims.map((c) => (
                       <Tr key={c.id}>
-                        <Td><Link to={`/claims/${c.id}`} className="font-medium text-petrol hover:underline">{c.claimNumber}</Link></Td>
+                        <Td className="whitespace-nowrap"><Link to={`/claims/${c.id}`} className="font-medium text-petrol hover:underline">{c.claimNumber}</Link></Td>
                         <Td><ClaimStatusBadge status={c.status} /></Td>
                         <Td><PriorityBadge priority={c.priority} /></Td>
                         <Td className="whitespace-nowrap"><SlaIndicator slaDueAt={c.slaDueAt} status={c.status} /></Td>

@@ -24,9 +24,16 @@
   --color-petrol: #0f4c5c;
   --color-petrol-dark: #0a3540;
   --color-petrol-soft: #e3eef0;
+  /* Text on a petrol or risk fill. */
+  --color-on-petrol: #ffffff;
+  --color-on-risk: #ffffff;
+  /* The navigation rail stays dark in both themes. */
+  --color-rail: #0a3540;
+  --color-scrim: rgb(12 28 34 / 0.45);
 
   --color-marker: #f2c94c;
   --color-marker-soft: #fbefc4;
+  --color-on-marker: #1b2a33;
 
   --color-risk: #b42318;
   --color-risk-soft: #fde8e6;
@@ -39,9 +46,44 @@
   --radius-panel: 10px;
 }
 
+/*
+ * Dark: the same roles at night. Surfaces are deep petrol-greys rather than black, actions turn to a lighter
+ * teal with dark text on fills, and the marker stays yellow so evidence still reads as highlighted.
+ */
+.dark {
+  --color-ink: #e3eaeb;
+  --color-ink-soft: #a7b6ba;
+  --color-ink-faint: #7d8f94;
+  --color-paper: #0d181c;
+  --color-surface: #132228;
+  --color-line: #22363d;
+  --color-line-strong: #334b53;
+
+  --color-petrol: #5fb4c5;
+  --color-petrol-dark: #86cad7;
+  --color-petrol-soft: #173a43;
+  --color-on-petrol: #071216;
+  --color-on-risk: #1a0705;
+  --color-rail: #081215;
+  --color-scrim: rgb(2 6 8 / 0.65);
+
+  --color-marker: #e8bf45;
+  --color-marker-soft: #4a3d12;
+
+  --color-risk: #f08a7e;
+  --color-risk-soft: #3d1c19;
+  --color-caution: #e2ad5f;
+  --color-caution-soft: #3a2b11;
+  --color-ok: #72c793;
+  --color-ok-soft: #16301f;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
 @layer base {
   html {
     color: var(--color-ink);
+    transition: background-color 0.2s ease;
     background: var(--color-paper);
     font-family: var(--font-sans);
     font-size: 14px;
@@ -67,4 +109,41 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/*
+ * Welcome page: the one orchestrated moment. Values on the specimen page are marked like a highlighter pass,
+ * one after another. The page is paper in both themes, so the marker colour is fixed. Reduced motion skips to
+ * the marked state through the base rule above.
+ */
+.welcome-marker {
+  color: inherit;
+  padding: 0 3px;
+  border-radius: 2px;
+  background: linear-gradient(#f6dc80, #f6dc80) no-repeat left center / 0% 100%;
+  animation: welcome-marker-sweep 650ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+@keyframes welcome-marker-sweep {
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+.welcome-panel {
+  opacity: 0;
+  transform: translateY(8px);
+  animation: welcome-panel-in 500ms ease-out 1300ms forwards;
+}
+
+@keyframes welcome-panel-in {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Ruled lines behind the hero, like a claim form. */
+.welcome-ruled {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--color-line) 31px 32px);
 }

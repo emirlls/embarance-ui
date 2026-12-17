@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactNode } from 'react';
-import { createBrowserRouter, Navigate } from 'react-router';
+import { createBrowserRouter } from 'react-router';
 import { ReviewQueuePage } from '@/features/analysis/pages/ReviewQueuePage';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { ClaimDetailPage } from '@/features/claims/pages/ClaimDetailPage';
@@ -8,9 +8,17 @@ import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { MyTasksPage } from '@/features/work/pages/MyTasksPage';
 import { Permissions } from '@/shared/domain/permissions';
 import { Skeleton } from '@/shared/ui/states';
+import { AccountPage } from '@/features/account/AccountPage';
 import { HomeRedirect, RequireAuth, RequirePermission } from './guards';
 import { AppShell } from './layouts/AppShell';
+import { NotFoundPage } from './NotFoundPage';
 import { RouteError } from './RouteError';
+
+// Public pages load on their own, so the console does not carry the introduction and the other way round.
+const WelcomePage = lazy(() => import('@/features/welcome/WelcomePage').then((m) => ({ default: m.WelcomePage })));
+const RegisterPage = lazy(() => import('@/features/auth/RegisterPage').then((m) => ({ default: m.RegisterPage })));
+
+const publicPage = (element: ReactNode) => <Suspense fallback={<div className="min-h-dvh bg-paper" />}>{element}</Suspense>;
 
 // Screens most people open rarely, and the document viewer with its PDF engine, load on first use.
 const DocumentReviewPage = lazy(() => import('@/features/documents/pages/DocumentReviewPage').then((m) => ({ default: m.DocumentReviewPage })));
@@ -27,7 +35,9 @@ const guarded = (permission: string, element: ReactNode) => (
 );
 
 export const routes = [
+  { path: '/welcome', element: publicPage(<WelcomePage />), errorElement: <RouteError /> },
   { path: '/login', element: <LoginPage /> },
+  { path: '/register', element: publicPage(<RegisterPage />), errorElement: <RouteError /> },
   {
     element: <RequireAuth />,
     children: [
@@ -49,7 +59,8 @@ export const routes = [
             { path: '/admin/requirements', element: guarded(Permissions.Claims.ManageRequirements, <RequirementsPage />) },
             { path: '/admin/pilot-report', element: guarded(Permissions.Reports, <PilotReportPage />) },
             { path: '/admin/audit-log', element: guarded(Permissions.AuditLogs, <AuditLogPage />) },
-            { path: '*', element: <Navigate to="/" replace /> },
+            { path: '/account', element: <AccountPage /> },
+            { path: '*', element: <NotFoundPage /> },
             ],
           },
         ],

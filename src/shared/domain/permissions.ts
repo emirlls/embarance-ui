@@ -26,6 +26,7 @@ export const Permissions = {
   AuditLogs: 'Embarance.AuditLogs.Default',
   Reports: 'Embarance.Reports.Default',
   Tenants: 'AbpTenantManagement.Tenants',
+  PlatformSettings: 'Embarance.Platform.Settings',
   TenantsCreate: 'AbpTenantManagement.Tenants.Create',
   TenantsUpdate: 'AbpTenantManagement.Tenants.Update',
   TenantsDelete: 'AbpTenantManagement.Tenants.Delete',

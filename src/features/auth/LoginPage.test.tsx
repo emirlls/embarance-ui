@@ -9,6 +9,7 @@ import { renderWithProviders } from '@/test/render';
 import { LoginPage } from './LoginPage';
 
 vi.mock('@/shared/auth/oauthClient', () => ({ requestPasswordToken: vi.fn(), requestRefreshToken: vi.fn() }));
+vi.mock('./signUpApi', () => ({ getSignUpStatus: vi.fn().mockResolvedValue({ isEnabled: true }), signUpStatusKey: ['sign-up-status'] }));
 const tokenMock = vi.mocked(requestPasswordToken);
 
 const failWith = (status: number) =>
@@ -16,7 +17,7 @@ const failWith = (status: number) =>
 
 const submit = async (tenant: string) => {
   const user = userEvent.setup();
-  if (tenant) await user.type(screen.getByLabelText('Kurum'), tenant);
+  if (tenant) await user.type(screen.getByLabelText('Organizasyon kodu'), tenant);
   await user.type(screen.getByLabelText('Kullanıcı adı veya e-posta'), 'ayse');
   await user.type(screen.getByLabelText('Parola'), 'secret');
   await user.click(screen.getByRole('button', { name: 'Oturum aç' }));
@@ -30,7 +31,7 @@ describe('LoginPage', () => {
   });
 
   it.each([
-    [404, 'Bu adla bir kurum bulunamadı. Kurum adını kontrol edin.'],
+    [404, 'Bu kodla bir organizasyon bulunamadı. Kodu kontrol edin.'],
     [400, 'Kullanıcı adı veya parola hatalı.'],
     [429, 'Çok fazla deneme yapıldı. Bir dakika bekleyip tekrar deneyin.'],
   ])('explains a %i answer', async (status, message) => {

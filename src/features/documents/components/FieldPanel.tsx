@@ -56,7 +56,7 @@ function FieldEditor({ field, editable, busy, onDecide }: {
         <p className="text-[13px] text-ink-soft">{t('review.modelRead')}: <span className="text-ink">{field.modelValue}</span></p>
       ) : null}
       {field.sourceText ? (
-        <blockquote className="border-l-2 border-marker pl-2 text-[13px]"><mark className="bg-marker-soft px-0.5">{field.sourceText}</mark></blockquote>
+        <blockquote className="border-l-2 border-marker pl-2 text-[13px]"><mark className="bg-marker-soft px-0.5 text-ink">{field.sourceText}</mark></blockquote>
       ) : <p className="text-[13px] text-ink-faint">{t('review.noSource')}</p>}
 
       {editable && mode === null ? (

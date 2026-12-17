@@ -1,5 +1,5 @@
 import { AlertTriangle, Inbox } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toApiError } from '@/shared/api/errors';
 import { cn } from '@/shared/lib/cn';
@@ -18,15 +18,16 @@ export function LoadingRows({ rows = 5 }: { rows?: number }) {
   );
 }
 
-export function EmptyState({ title, description, action, className }: {
+export function EmptyState({ title, description, action, className, icon: Icon = Inbox }: {
   title: string;
   description?: string;
   action?: ReactNode;
   className?: string;
+  icon?: ComponentType<{ className?: string }>;
 }) {
   return (
     <div className={cn('flex flex-col items-center gap-2 px-6 py-12 text-center', className)}>
-      <Inbox className="size-6 text-ink-faint" aria-hidden />
+      <Icon className="size-6 text-ink-faint" aria-hidden />
       <p className="font-medium">{title}</p>
       {description ? <p className="max-w-[50ch] text-ink-soft">{description}</p> : null}
       {action ? <div className="mt-2">{action}</div> : null}

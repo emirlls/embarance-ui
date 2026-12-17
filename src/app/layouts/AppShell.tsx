@@ -1,15 +1,19 @@
 import {
-  BarChart3, Building2, ClipboardCheck, FileStack, LayoutDashboard, ListChecks, LogOut, Menu, ScrollText, ShieldCheck, Users, X,
+  BarChart3, Building2, ChevronsUpDown, ClipboardCheck, FileStack, LayoutDashboard, ListChecks, LogOut, Menu as MenuIcon, ScrollText,
+  ShieldCheck, UserRound, Users, X,
 } from 'lucide-react';
-import { useState, type ComponentType } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAppConfig, useIsPlatformAdmin } from '@/features/auth/appConfig';
 import { useSignOut } from '@/features/auth/session';
 import { useSessionStore } from '@/shared/auth/sessionStore';
 import { Permissions } from '@/shared/domain/permissions';
 import { cn } from '@/shared/lib/cn';
-import { LanguageSwitch } from './LanguageSwitch';
+import { Brand } from '@/shared/ui/brand';
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/shared/ui/menu';
+import { LanguageSwitch, ThemeSwitch } from '@/shared/ui/preferences';
+import { Tooltip } from '@/shared/ui/tooltip';
 
 interface NavItem {
   to: string;
@@ -40,7 +44,11 @@ export function AppShell() {
   const isPlatformAdmin = useIsPlatformAdmin();
   const tenant = useSessionStore((s) => s.session?.tenant);
   const signOut = useSignOut();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
+  // The mobile menu closes whenever the page changes, also through the back button.
+  useEffect(() => setOpen(false), [pathname]);
 
   const visible = (items: NavItem[]) =>
     items.filter((item) => (!item.permission || data?.auth.grantedPolicies[item.permission]) && (!item.platformOnly || isPlatformAdmin));
@@ -54,7 +62,6 @@ export function AppShell() {
       <NavLink
         to={to}
         end={to === '/'}
-        onClick={() => setOpen(false)}
         className={({ isActive }) => cn(
           'flex items-center gap-2.5 rounded-control px-3 py-2 text-white/75 hover:bg-white/10 hover:text-white',
           isActive && 'bg-white/12 font-medium text-white',
@@ -71,22 +78,31 @@ export function AppShell() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:rounded-control focus:bg-surface focus:px-3 focus:py-2">
         {t('nav.skipToContent')}
       </a>
-      <header className="flex items-center justify-between border-b border-line bg-petrol-dark px-4 py-3 text-white lg:hidden">
-        <span className="font-semibold">Embarance</span>
-        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="sidebar" aria-label={t('nav.menu')}>
-          {open ? <X className="size-5" /> : <Menu className="size-5" />}
-        </button>
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-rail px-4 text-white lg:hidden">
+        <Link to="/"><Brand inverted /></Link>
+        <Tooltip content={open ? t('nav.closeMenu') : t('nav.menu')} side="left">
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls="sidebar"
+            aria-label={open ? t('nav.closeMenu') : t('nav.menu')}
+            className="grid size-9 place-items-center rounded-control hover:bg-white/10"
+          >
+            {open ? <X className="size-5" /> : <MenuIcon className="size-5" />}
+          </button>
+        </Tooltip>
       </header>
       <aside
         id="sidebar"
         className={cn(
-          'flex-col bg-petrol-dark px-3 py-4 lg:sticky lg:top-0 lg:flex lg:h-dvh',
-          open ? 'flex' : 'hidden',
+          'flex-col bg-rail px-3 py-4 lg:sticky lg:top-0 lg:flex lg:h-dvh',
+          open ? 'fixed inset-x-0 bottom-0 top-14 z-30 flex overflow-y-auto lg:static' : 'hidden',
         )}
       >
         <div className="hidden px-3 pb-5 lg:block">
-          <span className="text-[17px] font-semibold tracking-tight text-white">Embarance</span>
-          {tenant ? <p className="truncate text-[13px] text-white/60">{tenant}</p> : null}
+          <Link to="/"><Brand inverted /></Link>
+          {tenant ? <p className="mt-1 truncate pl-8 text-[13px] text-white/60">{tenant}</p> : null}
         </div>
         <nav aria-label={t('nav.main')} className="flex flex-1 flex-col gap-5 overflow-y-auto">
           {work.length > 0 ? <ul className="flex flex-col gap-0.5">{renderItems(work)}</ul> : null}
@@ -97,17 +113,28 @@ export function AppShell() {
             </div>
           ) : null}
         </nav>
-        <div className="mt-4 flex flex-col gap-3 border-t border-white/10 px-3 pt-4">
-          <div className="min-w-0">
-            <p className="truncate font-medium text-white">{displayName}</p>
-            <p className="truncate text-[13px] text-white/60">{isPlatformAdmin ? t('nav.platformAdmin') : user?.roles.join(', ')}</p>
-          </div>
-          <div className="flex items-center justify-between">
-            <LanguageSwitch className="border-white/20 bg-transparent" />
-            <button type="button" onClick={signOut} className="inline-flex items-center gap-1.5 text-[13px] text-white/75 hover:text-white">
-              <LogOut className="size-4" />
-              {t('nav.signOut')}
-            </button>
+        <div className="mt-4 flex flex-col gap-3 border-t border-white/10 pt-4">
+          <Menu>
+            <MenuTrigger asChild>
+              <button type="button" className="flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-left hover:bg-white/10">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white/10 text-[13px] font-semibold text-white" aria-hidden>
+                  {(displayName ?? '?').slice(0, 1).toLocaleUpperCase()}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium text-white">{displayName}</span>
+                  <span className="block truncate text-[13px] text-white/60">{isPlatformAdmin ? t('nav.platformAdmin') : user?.roles.join(', ')}</span>
+                </span>
+                <ChevronsUpDown className="size-4 text-white/60" aria-hidden />
+              </button>
+            </MenuTrigger>
+            <MenuContent side="top" align="start" className="min-w-52">
+              <MenuItem onSelect={() => navigate('/account')}><UserRound />{t('nav.account')}</MenuItem>
+              <MenuItem danger onSelect={signOut}><LogOut />{t('nav.signOut')}</MenuItem>
+            </MenuContent>
+          </Menu>
+          <div className="flex items-center justify-between gap-2 px-3">
+            <ThemeSwitch tone="rail" />
+            <LanguageSwitch tone="rail" />
           </div>
         </div>
       </aside>
