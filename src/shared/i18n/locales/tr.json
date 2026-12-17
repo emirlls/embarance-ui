@@ -35,7 +35,7 @@
     "title": "Oturum aç",
     "subtitle": "Hasar dosyalarınıza erişmek için oturum açın.",
     "tenant": "Organizasyon kodu",
-    "tenantHint": "Örneğin demo-sigorta. Platform yöneticisiyseniz boş bırakın.",
+    "tenantHint": "Örneğin leylek-sigorta. Platform yöneticisiyseniz boş bırakın.",
     "userName": "Kullanıcı adı veya e-posta",
     "password": "Parola",
     "submit": "Oturum aç",

@@ -35,7 +35,7 @@
     "title": "Sign in",
     "subtitle": "Sign in to reach your claim files.",
     "tenant": "Organization code",
-    "tenantHint": "For example demo-sigorta. Leave empty if you are the platform administrator.",
+    "tenantHint": "For example leylek-sigorta. Leave empty if you are the platform administrator.",
     "userName": "User name or e-mail",
     "password": "Password",
     "submit": "Sign in",

@@ -6,7 +6,7 @@ const turkish: Record<string, string> = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş
 
 /**
  * What someone types, as a code: Turkish letters to their plain forms, anything else to a hyphen. A trailing
- * hyphen stays while typing, so "demo " can become "demo-sigorta".
+ * hyphen stays while typing, so "leylek " can become "leylek-sigorta".
  */
 export const toOrganizationCode = (raw: string) =>
   raw
