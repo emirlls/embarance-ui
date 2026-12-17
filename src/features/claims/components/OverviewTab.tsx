@@ -74,7 +74,7 @@ export function OverviewTab({ claim, analysis }: { claim: ClaimDetail; analysis:
               <li key={i} className="flex items-start gap-3 px-4 py-3">
                 <SeverityBadge severity={p.severity} />
                 <div className="min-w-0 flex-1">
-                  <p>{p.reason}</p>
+                  <p>{t(`ruleCodes.${p.reason}`, { defaultValue: p.reason })}</p>
                   {p.claimDocumentId ? (
                     <Link to={`/documents/${p.claimDocumentId}`} className="text-[13px] text-petrol hover:underline">{t('claims.overview.openDocument')}</Link>
                   ) : p.findingId ? (
