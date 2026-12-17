@@ -5,19 +5,19 @@ import { useSessionStore } from '@/shared/auth/sessionStore';
 import { toSession } from '@/shared/auth/tokenManager';
 
 export interface SignInInput {
-  tenant: string;
   userName: string;
   password: string;
 }
 
-/** Signs in with the password grant; an empty organization signs in the platform administrator. */
+/** Signs the account in with the password grant; the organization to work in is picked afterwards. */
 export const useSignIn = () => {
   const queryClient = useQueryClient();
-  return useCallback(async ({ tenant, userName, password }: SignInInput) => {
-    const tenantName = tenant.trim() || null;
-    const token = await requestPasswordToken(userName.trim(), password, tenantName);
+  return useCallback(async ({ userName, password }: SignInInput) => {
+    const token = await requestPasswordToken(userName.trim(), password);
     queryClient.clear();
-    useSessionStore.getState().set(toSession(token, tenantName));
+    const store = useSessionStore.getState();
+    store.selectOrganization(null);
+    store.set(toSession(token));
   }, [queryClient]);
 };
 

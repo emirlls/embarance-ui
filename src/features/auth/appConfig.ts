@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { http } from '@/shared/api/http';
 import { useSessionStore } from '@/shared/auth/sessionStore';
+import { Permissions } from '@/shared/domain/permissions';
 
 export interface AppConfiguration {
   auth: { grantedPolicies: Record<string, boolean> };
@@ -35,7 +36,9 @@ export const usePermission = (...permissions: string[]) => {
   return permissions.every((p) => data?.auth.grantedPolicies[p] === true);
 };
 
-export const useIsPlatformAdmin = () => {
-  const { data } = useAppConfig();
-  return data != null && data.currentUser.isAuthenticated && data.currentUser.tenantId == null;
-};
+/** Manages the platform's organizations; never works inside one. */
+export const isPlatformAdmin = (config: AppConfiguration | undefined) =>
+  config != null && config.currentUser.isAuthenticated && config.currentUser.tenantId == null
+  && config.auth.grantedPolicies[Permissions.Tenants] === true;
+
+export const useIsPlatformAdmin = () => isPlatformAdmin(useAppConfig().data);

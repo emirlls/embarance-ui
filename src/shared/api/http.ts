@@ -2,11 +2,19 @@ import axios, { AxiosHeaders, type AxiosError, type InternalAxiosRequestConfig }
 import i18n from '@/shared/i18n';
 import { env } from '@/shared/config/env';
 import { tokenManager } from '@/shared/auth/tokenManager';
-import { getSession, useSessionStore } from '@/shared/auth/sessionStore';
+import { getOrganization, useSessionStore } from '@/shared/auth/sessionStore';
 
 type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean };
 
-/** The one client for API calls: adds the token, language and tenant, and retries once after a refused token. */
+/**
+ * Calls about the account itself, its organizations and opening one belong to the platform side: they never carry
+ * the organization, and the API would not find the account inside one.
+ */
+const PlatformSidePaths = ['/api/account/', '/connect/', '/api/app/my-organizations', '/api/app/organization-sign-up'];
+
+const belongsToPlatformSide = (url: string | undefined) => PlatformSidePaths.some((path) => url?.startsWith(path));
+
+/** The one client for API calls: adds the token, language and organization, and retries once after a refused token. */
 export const http = axios.create({
   baseURL: env.apiUrl,
   timeout: 60_000,
@@ -19,8 +27,8 @@ http.interceptors.request.use(async (config) => {
   const token = await tokenManager.getAccessToken();
   if (token) headers.set('Authorization', `Bearer ${token}`);
   headers.set('Accept-Language', i18n.language);
-  const tenant = getSession()?.tenant;
-  if (tenant) headers.set('__tenant', tenant);
+  const organization = getOrganization();
+  if (organization && !belongsToPlatformSide(config.url)) headers.set('__tenant', organization.id);
   config.headers = headers;
   return config;
 });

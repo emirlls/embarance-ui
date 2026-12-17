@@ -9,7 +9,7 @@ import { MyTasksPage } from '@/features/work/pages/MyTasksPage';
 import { Permissions } from '@/shared/domain/permissions';
 import { Skeleton } from '@/shared/ui/states';
 import { AccountPage } from '@/features/account/AccountPage';
-import { HomeRedirect, RequireAuth, RequirePermission } from './guards';
+import { HomeRedirect, RequireAuth, RequireOrganization, RequirePermission } from './guards';
 import { AppShell } from './layouts/AppShell';
 import { NotFoundPage } from './NotFoundPage';
 import { RouteError } from './RouteError';
@@ -23,7 +23,8 @@ const publicPage = (element: ReactNode) => <Suspense fallback={<div className="m
 // Screens most people open rarely, and the document viewer with its PDF engine, load on first use.
 const DocumentReviewPage = lazy(() => import('@/features/documents/pages/DocumentReviewPage').then((m) => ({ default: m.DocumentReviewPage })));
 const TenantsPage = lazy(() => import('@/features/admin/TenantsPage').then((m) => ({ default: m.TenantsPage })));
-const UsersPage = lazy(() => import('@/features/admin/UsersPage').then((m) => ({ default: m.UsersPage })));
+const MembersPage = lazy(() => import('@/features/members/MembersPage').then((m) => ({ default: m.MembersPage })));
+const OrganizationsPage = lazy(() => import('@/features/organizations/OrganizationsPage').then((m) => ({ default: m.OrganizationsPage })));
 const RequirementsPage = lazy(() => import('@/features/admin/RequirementsPage').then((m) => ({ default: m.RequirementsPage })));
 const PilotReportPage = lazy(() => import('@/features/admin/PilotReportPage').then((m) => ({ default: m.PilotReportPage })));
 const AuditLogPage = lazy(() => import('@/features/audit/AuditLogPage').then((m) => ({ default: m.AuditLogPage })));
@@ -41,6 +42,10 @@ export const routes = [
   {
     element: <RequireAuth />,
     children: [
+      { path: '/organizations', element: publicPage(<OrganizationsPage />), errorElement: <RouteError /> },
+      {
+        element: <RequireOrganization />,
+        children: [
       {
         element: <AppShell />,
         children: [
@@ -55,7 +60,7 @@ export const routes = [
             { path: '/review-queue', element: guarded(Permissions.Claims.Default, <ReviewQueuePage />) },
             { path: '/my-tasks', element: guarded(Permissions.Claims.Default, <MyTasksPage />) },
             { path: '/admin/tenants', element: guarded(Permissions.Tenants, <TenantsPage />) },
-            { path: '/admin/users', element: guarded(Permissions.Users, <UsersPage />) },
+            { path: '/admin/members', element: guarded(Permissions.Members, <MembersPage />) },
             { path: '/admin/requirements', element: guarded(Permissions.Claims.ManageRequirements, <RequirementsPage />) },
             { path: '/admin/pilot-report', element: guarded(Permissions.Reports, <PilotReportPage />) },
             { path: '/admin/audit-log', element: guarded(Permissions.AuditLogs, <AuditLogPage />) },
@@ -63,6 +68,8 @@ export const routes = [
             { path: '*', element: <NotFoundPage /> },
             ],
           },
+        ],
+      },
         ],
       },
     ],

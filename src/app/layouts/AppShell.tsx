@@ -1,14 +1,17 @@
 import {
-  BarChart3, Building2, ChevronsUpDown, ClipboardCheck, FileStack, LayoutDashboard, ListChecks, LogOut, Menu as MenuIcon, ScrollText,
+  ArrowLeftRight, BarChart3, Building2, ChevronsUpDown, ClipboardCheck, FileStack, LayoutDashboard, ListChecks, LogOut, Menu as MenuIcon, ScrollText,
   ShieldCheck, UserRound, Users, X,
 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAppConfig, useIsPlatformAdmin } from '@/features/auth/appConfig';
 import { useSignOut } from '@/features/auth/session';
+import { getMyOrganizations, myOrganizationsKey } from '@/features/organizations/organizationsApi';
 import { useSessionStore } from '@/shared/auth/sessionStore';
 import { Permissions } from '@/shared/domain/permissions';
+import { RoleKeys } from '@/shared/domain/roles';
 import { cn } from '@/shared/lib/cn';
 import { Brand } from '@/shared/ui/brand';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/shared/ui/menu';
@@ -32,7 +35,7 @@ const workItems: NavItem[] = [
 
 const adminItems: NavItem[] = [
   { to: '/admin/tenants', label: 'nav.tenants', icon: Building2, permission: Permissions.Tenants, platformOnly: true },
-  { to: '/admin/users', label: 'nav.users', icon: Users, permission: Permissions.Users },
+  { to: '/admin/members', label: 'nav.members', icon: Users, permission: Permissions.Members },
   { to: '/admin/requirements', label: 'nav.requirements', icon: ShieldCheck, permission: Permissions.Claims.ManageRequirements },
   { to: '/admin/pilot-report', label: 'nav.pilotReport', icon: BarChart3, permission: Permissions.Reports },
   { to: '/admin/audit-log', label: 'nav.auditLog', icon: ScrollText, permission: Permissions.AuditLogs },
@@ -42,7 +45,10 @@ export function AppShell() {
   const { t } = useTranslation();
   const { data } = useAppConfig();
   const isPlatformAdmin = useIsPlatformAdmin();
-  const tenant = useSessionStore((s) => s.session?.tenant);
+  const organization = useSessionStore((s) => s.organization);
+  // The account's organizations, for its role here and whether there is another one to switch to.
+  const organizations = useQuery({ queryKey: myOrganizationsKey, queryFn: getMyOrganizations, enabled: organization !== null, staleTime: 5 * 60_000 });
+  const role = organizations.data?.find((o) => o.id === organization?.id)?.role;
   const signOut = useSignOut();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -102,7 +108,7 @@ export function AppShell() {
       >
         <div className="hidden px-3 pb-5 lg:block">
           <Link to="/"><Brand inverted /></Link>
-          {tenant ? <p className="mt-1 truncate pl-8 text-[13px] text-white/60">{tenant}</p> : null}
+          {organization ? <p className="mt-1 truncate pl-8 text-[13px] text-white/60">{organization.code}</p> : null}
         </div>
         <nav aria-label={t('nav.main')} className="flex flex-1 flex-col gap-5 overflow-y-auto">
           {work.length > 0 ? <ul className="flex flex-col gap-0.5">{renderItems(work)}</ul> : null}
@@ -122,12 +128,17 @@ export function AppShell() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium text-white">{displayName}</span>
-                  <span className="block truncate text-[13px] text-white/60">{isPlatformAdmin ? t('nav.platformAdmin') : user?.roles.join(', ')}</span>
+                  <span className="block truncate text-[13px] text-white/60">{isPlatformAdmin ? t('nav.platformAdmin') : role !== undefined ? t(`roles.${RoleKeys[role]}.name`) : organization?.code}</span>
                 </span>
                 <ChevronsUpDown className="size-4 text-white/60" aria-hidden />
               </button>
             </MenuTrigger>
             <MenuContent side="top" align="start" className="min-w-52">
+              {organization ? (
+                <MenuItem onSelect={() => navigate('/organizations', { state: { switching: true } })}>
+                  <ArrowLeftRight />{t('nav.switchOrganization')}
+                </MenuItem>
+              ) : null}
               <MenuItem onSelect={() => navigate('/account')}><UserRound />{t('nav.account')}</MenuItem>
               <MenuItem danger onSelect={signOut}><LogOut />{t('nav.signOut')}</MenuItem>
             </MenuContent>

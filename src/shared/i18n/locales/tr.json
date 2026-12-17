@@ -33,7 +33,7 @@
   },
   "login": {
     "title": "Oturum aç",
-    "subtitle": "Hasar dosyalarınıza erişmek için oturum açın.",
+    "subtitle": "Kullanıcı adınız veya e-postanız ve parolanızla oturum açın.",
     "tenant": "Organizasyon kodu",
     "tenantHint": "Örneğin leylek-sigorta. Platform yöneticisiyseniz boş bırakın.",
     "userName": "Kullanıcı adı veya e-posta",
@@ -69,7 +69,9 @@
     "signOut": "Oturumu kapat",
     "platformAdmin": "Platform yöneticisi",
     "account": "Hesabım",
-    "closeMenu": "Menüyü kapat"
+    "closeMenu": "Menüyü kapat",
+    "members": "Üyeler",
+    "switchOrganization": "Organizasyon değiştir"
   },
   "sla": {
     "overdue": "Gecikti ({{when}})"
@@ -374,7 +376,7 @@
     "description": "Platformu kullanan sigorta şirketleri ve ekspertiz büroları.",
     "new": "Yeni kurum",
     "newTitle": "Yeni kurum",
-    "newDescription": "Kurum, verdiğiniz yönetici hesabıyla açılır; kullanıcılarını yönetici ekler.",
+    "newDescription": "Bu e-postayla bir hesap varsa organizasyonun yöneticisi o hesap olur; yoksa e-posta kullanıcı adı olarak yeni bir hesap açılır.",
     "create": "Kurumu aç",
     "created": "{{name}} açıldı.",
     "name": "Kurum adı",
@@ -391,7 +393,8 @@
     "deleteTitle": "{{name}} silinsin mi?",
     "deleteDetail": "Kurumun kullanıcıları artık oturum açamaz. Bu işlem geri alınamaz.",
     "deleteConfirm": "Kurumu sil",
-    "deleted": "{{name}} silindi."
+    "deleted": "{{name}} silindi.",
+    "adminPasswordHint": "Yalnızca yeni hesap açılırsa kullanılır. En az 8 karakter; büyük harf, küçük harf, rakam ve simge."
   },
   "users": {
     "title": "Kullanıcılar",
@@ -427,8 +430,8 @@
   },
   "roles": {
     "TenantAdmin": {
-      "name": "Kurum yöneticisi",
-      "description": "Kullanıcıları, rolleri ve kurum ayarlarını yönetir."
+      "name": "Organizasyon yöneticisi",
+      "description": "Üyeleri, rolleri ve organizasyon ayarlarını yönetir."
     },
     "ClaimsManager": {
       "name": "Hasar yöneticisi",
@@ -659,9 +662,9 @@
   },
   "register": {
     "title": "Organizasyonunuzu açın",
-    "subtitle": "Birkaç dakikada hasar dosyalarınızı yüklemeye başlayın. Organizasyonun yöneticisi siz olursunuz.",
+    "subtitle": "Hesabınızı ve organizasyonunuzu birlikte açın; organizasyonun yöneticisi siz olursunuz.",
     "organizationCode": "Organizasyon kodu",
-    "organizationCodeHint": "Oturum açarken bu kodu kullanacaksınız. Küçük harf, rakam ve tire.",
+    "organizationCodeHint": "Organizasyonunuzu bu kodla tanırsınız. Küçük harf, rakam ve tire.",
     "email": "E-posta",
     "passwordHint": "En az 6 karakter; büyük harf, küçük harf, rakam ve sembol içersin.",
     "repeatPassword": "Parola tekrarı",
@@ -675,8 +678,11 @@
       "passwordsDiffer": "Parolalar aynı değil.",
       "codeTaken": "Bu organizasyon kodu kullanılıyor.",
       "tooMany": "Çok fazla deneme yapıldı. Bir dakika bekleyip tekrar deneyin.",
-      "unexpected": "Organizasyon açılamadı. Tekrar deneyin."
-    }
+      "unexpected": "Organizasyon açılamadı. Tekrar deneyin.",
+      "userNameRules": "En az 3 karakter; harf, rakam, nokta, tire ve alt çizgi kullanın, harf veya rakamla başlayıp bitsin."
+    },
+    "userName": "Kullanıcı adı",
+    "userNameHint": "Oturum açarken bunu ya da e-postanızı kullanırsınız. Harf, rakam, nokta, tire ve alt çizgi."
   },
   "welcome": {
     "pageTitle": "Hasar dosyaları için belge ve karar konsolu",
@@ -781,13 +787,13 @@
       "intro": "Yeni bir organizasyonun ilk gününde yapacakları, sırasıyla.",
       "signUp": {
         "title": "Organizasyonunuzu açın",
-        "text": "Bir organizasyon kodu seçin; yöneticisi siz olursunuz. Oturum açarken bu kodu kullanırsınız.",
+        "text": "Kullanıcı adınızı ve bir organizasyon kodu seçin; organizasyonun yöneticisi siz olursunuz. Sonra yalnızca kullanıcı adı ve parolayla oturum açarsınız.",
         "where": "Kayıt ekranı"
       },
       "team": {
         "title": "Ekibinizi ekleyin",
-        "text": "Hasar yöneticisi, uzman, belge operatörü ve denetçi rolleriyle kullanıcı açın.",
-        "where": "Yönetim, Kullanıcılar"
+        "text": "Ekibinize yeni hesap açın ya da başka bir organizasyonda hesabı olanları ekleyin; her birine rolünü verin.",
+        "where": "Yönetim, Üyeler"
       },
       "requirements": {
         "title": "Gerekli belgeleri tanımlayın",
@@ -844,5 +850,39 @@
     "title": "Bu adreste bir sayfa yok",
     "detail": "Bağlantı eski olabilir ya da adres yanlış yazılmış olabilir.",
     "home": "Ana sayfaya dön"
+  },
+  "organizations": {
+    "title": "Organizasyon seçin",
+    "subtitle": "Hesabınız birden fazla organizasyonda. Çalışacağınızı seçin; sonra menüden değiştirebilirsiniz.",
+    "current": "Şu an açık",
+    "last": "Son kullanılan",
+    "open": "Yeni organizasyon aç",
+    "codeHint": "Küçük harf, rakam ve tire. Yöneticisi siz olursunuz.",
+    "none": "Henüz bir organizasyonun üyesi değilsiniz",
+    "noneOpen": "Kendi organizasyonunuzu açın ya da organizasyonunuzun yöneticisinden sizi eklemesini isteyin.",
+    "noneAsk": "Organizasyonunuzun yöneticisinden sizi eklemesini isteyin; eklendiğinizde burada görürsünüz."
+  },
+  "members": {
+    "title": "Üyeler",
+    "description": "Organizasyonunuzda çalışanlar ve rolleri. Hesaplar sahiplerine aittir; burada yalnızca üyelik değişir.",
+    "addTitle": "Üye ekle",
+    "newAccount": "Yeni hesap",
+    "existingAccount": "Mevcut hesap",
+    "existingHint": "Başka bir organizasyonda zaten hesabı olan biri.",
+    "createAccount": "Hesabı aç ve ekle",
+    "add": "Ekle",
+    "role": "Rol",
+    "roleOf": "{{name}} rolü",
+    "joinedAt": "Katılım",
+    "removedBadge": "Çıkarıldı",
+    "remove": "Üyelikten çıkar",
+    "restore": "Geri al",
+    "removeTitle": "{{name}} üyelikten çıkarılsın mı?",
+    "removeDetail": "Bu organizasyonda artık çalışamaz; hesabı ve diğer organizasyonlardaki üyelikleri olduğu gibi kalır. Daha sonra geri alabilirsiniz.",
+    "removeConfirm": "Çıkar",
+    "added": "{{name}} organizasyona eklendi.",
+    "removed": "{{name}} üyelikten çıkarıldı.",
+    "restored": "{{name}} yeniden üye.",
+    "roleChanged": "{{name}} artık {{role}}."
   }
 }

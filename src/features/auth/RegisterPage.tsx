@@ -8,6 +8,7 @@ import { Link, Navigate, useNavigate } from 'react-router';
 import { z } from 'zod';
 import { toApiError } from '@/shared/api/errors';
 import { useSessionStore } from '@/shared/auth/sessionStore';
+import { useSelectOrganization } from '@/features/organizations/useSelectOrganization';
 import { Button } from '@/shared/ui/button';
 import { Field, Input } from '@/shared/ui/field';
 import { EmptyState, Skeleton } from '@/shared/ui/states';
@@ -16,9 +17,13 @@ import { isOrganizationCode, toOrganizationCode } from './organizationCode';
 import { useSignIn } from './session';
 import { getSignUpStatus, signUp, signUpStatusKey } from './signUpApi';
 
+/** The rules the API enforces for user names. */
+const UserNamePattern = /^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/;
+
 const schema = z
   .object({
     organizationCode: z.string().refine(isOrganizationCode, 'register.errors.codeRules'),
+    userName: z.string().trim().regex(UserNamePattern, 'register.errors.userNameRules').min(3, 'register.errors.userNameRules').max(64, 'validation.tooLong'),
     emailAddress: z.string().trim().min(1, 'validation.required').email('register.errors.email').max(256, 'validation.tooLong'),
     password: z.string().min(1, 'validation.required').max(128, 'validation.tooLong'),
     repeatPassword: z.string().min(1, 'validation.required'),
@@ -27,30 +32,38 @@ const schema = z
 
 type FormValues = z.infer<typeof schema>;
 
-/** A visitor opens their organization and lands in it as its administrator. */
+/** Which field a conflict belongs to: the code, the user name or the e-mail address another account has. */
+const ConflictFields: Record<string, keyof FormValues> = {
+  'Embarance:SignUp:OrganizationCodeTaken': 'organizationCode',
+  'Embarance:Account:UserNameTaken': 'userName',
+  'Embarance:Account:EmailTaken': 'emailAddress',
+};
+
+/** A visitor opens their account and their organization, and lands in it as its administrator. */
 export function RegisterPage() {
   const { t } = useTranslation();
   const signIn = useSignIn();
+  const select = useSelectOrganization();
   const navigate = useNavigate();
   const signedIn = useSessionStore((s) => s.session !== null);
   const status = useQuery({ queryKey: signUpStatusKey, queryFn: getSignUpStatus });
   const [formError, setFormError] = useState<string | null>(null);
   const { register, handleSubmit, formState, setError, setValue } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { organizationCode: '', emailAddress: '', password: '', repeatPassword: '' },
+    defaultValues: { organizationCode: '', userName: '', emailAddress: '', password: '', repeatPassword: '' },
   });
 
   if (signedIn) return <Navigate to="/" replace />;
 
-  const onSubmit = handleSubmit(async ({ organizationCode, emailAddress, password }) => {
+  const onSubmit = handleSubmit(async ({ organizationCode, userName, emailAddress, password }) => {
     setFormError(null);
-    const email = emailAddress.trim();
+    let organization;
     try {
-      await signUp({ organizationCode, emailAddress: email, password });
+      organization = await signUp({ organizationCode, userName: userName.trim(), emailAddress: emailAddress.trim(), password });
     } catch (error) {
       const apiError = toApiError(error);
       if (apiError.status === 409) {
-        setError('organizationCode', { message: apiError.message ?? t('register.errors.codeTaken') });
+        setError(ConflictFields[apiError.code ?? ''] ?? 'organizationCode', { message: apiError.message ?? t('register.errors.codeTaken') });
       } else if (apiError.status === 429) {
         setFormError(t('register.errors.tooMany'));
       } else if (apiError.status === 403) {
@@ -61,8 +74,8 @@ export function RegisterPage() {
       return;
     }
     try {
-      await signIn({ tenant: organizationCode, userName: email, password });
-      localStorage.setItem('embarance.lastTenant', organizationCode);
+      await signIn({ userName: organization.userName, password });
+      select({ id: organization.organizationId, code: organization.organizationCode });
       navigate('/', { replace: true });
     } catch {
       // The organization exists; only the automatic sign-in failed.
@@ -102,6 +115,9 @@ export function RegisterPage() {
                   setValue('organizationCode', toOrganizationCode(e.target.value), { shouldValidate: formState.isSubmitted });
                 }}
               />
+            </Field>
+            <Field label={t('register.userName')} htmlFor="userName" hint={t('register.userNameHint')} error={error(formState.errors.userName?.message)}>
+              <Input id="userName" autoComplete="username" autoCapitalize="none" spellCheck={false} aria-invalid={!!formState.errors.userName} {...register('userName')} />
             </Field>
             <Field label={t('register.email')} htmlFor="emailAddress" error={error(formState.errors.emailAddress?.message)}>
               <Input id="emailAddress" type="email" autoComplete="email" aria-invalid={!!formState.errors.emailAddress} {...register('emailAddress')} />

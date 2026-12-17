@@ -5,12 +5,11 @@ import { getSession, useSessionStore, type Session } from './sessionStore';
 const RefreshMargin = 60_000;
 const LockName = 'embarance.token-refresh';
 
-export const toSession = (token: TokenResponse, tenant: string | null, previousRefreshToken?: string | null): Session => ({
+export const toSession = (token: TokenResponse, previousRefreshToken?: string | null): Session => ({
   accessToken: token.access_token,
   // The server rotates refresh tokens; keep the old one only if no new one came back.
   refreshToken: token.refresh_token ?? previousRefreshToken ?? null,
   expiresAt: Date.now() + token.expires_in * 1000,
-  tenant,
 });
 
 let inFlight: Promise<string | null> | null = null;
@@ -32,8 +31,8 @@ const refresh = (): Promise<string | null> => {
       return null;
     }
     try {
-      const token = await requestRefreshToken(current.refreshToken, current.tenant);
-      const next = toSession(token, current.tenant, current.refreshToken);
+      const token = await requestRefreshToken(current.refreshToken);
+      const next = toSession(token, current.refreshToken);
       useSessionStore.getState().set(next);
       return next.accessToken;
     } catch {

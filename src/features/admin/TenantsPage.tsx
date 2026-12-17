@@ -71,7 +71,7 @@ function TenantDialog({ tenant, open, onOpenChange }: { tenant?: Tenant; open: b
             <Field label={t('tenants.adminEmail')} htmlFor="tenant-email">
               <Input id="tenant-email" type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
             </Field>
-            <Field label={t('tenants.adminPassword')} htmlFor="tenant-password" hint={t('users.passwordHint')}>
+            <Field label={t('tenants.adminPassword')} htmlFor="tenant-password" hint={t('tenants.adminPasswordHint')}>
               <Input id="tenant-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
             </Field>
           </>

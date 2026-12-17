@@ -30,10 +30,8 @@ export const Permissions = {
   TenantsCreate: 'AbpTenantManagement.Tenants.Create',
   TenantsUpdate: 'AbpTenantManagement.Tenants.Update',
   TenantsDelete: 'AbpTenantManagement.Tenants.Delete',
-  Users: 'AbpIdentity.Users',
-  UsersCreate: 'AbpIdentity.Users.Create',
-  UsersUpdate: 'AbpIdentity.Users.Update',
-  UsersManageRoles: 'AbpIdentity.Users.Update.ManageRoles',
+  Members: 'Embarance.Members.Default',
+  MembersManage: 'Embarance.Members.Manage',
 } as const;
 
 export const FieldKeys = [
