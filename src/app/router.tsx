@@ -29,6 +29,9 @@ const MembersPage = lazy(() => import('@/features/members/MembersPage').then((m)
 const OrganizationsPage = lazy(() => import('@/features/organizations/OrganizationsPage').then((m) => ({ default: m.OrganizationsPage })));
 const RequirementsPage = lazy(() => import('@/features/admin/RequirementsPage').then((m) => ({ default: m.RequirementsPage })));
 const PilotReportPage = lazy(() => import('@/features/admin/PilotReportPage').then((m) => ({ default: m.PilotReportPage })));
+const PlatformOverviewPage = lazy(() => import('@/features/platform/OverviewPage').then((m) => ({ default: m.OverviewPage })));
+const PlatformUsersPage = lazy(() => import('@/features/platform/UsersPage').then((m) => ({ default: m.UsersPage })));
+const PlatformAnalyticsPage = lazy(() => import('@/features/platform/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })));
 const AuditLogPage = lazy(() => import('@/features/audit/AuditLogPage').then((m) => ({ default: m.AuditLogPage })));
 
 const guarded = (permission: string, element: ReactNode) => (
@@ -63,7 +66,10 @@ export const routes = [
             { path: '/documents/:documentId', element: guarded(Permissions.Documents.Default, <DocumentReviewPage />) },
             { path: '/review-queue', element: guarded(Permissions.Claims.Default, <ReviewQueuePage />) },
             { path: '/my-tasks', element: guarded(Permissions.Claims.Default, <MyTasksPage />) },
+            { path: '/admin/overview', element: guarded(Permissions.PlatformOverview, <PlatformOverviewPage />) },
             { path: '/admin/tenants', element: guarded(Permissions.Tenants, <TenantsPage />) },
+            { path: '/admin/users', element: guarded(Permissions.PlatformUsers, <PlatformUsersPage />) },
+            { path: '/admin/analytics', element: guarded(Permissions.PlatformAnalytics, <PlatformAnalyticsPage />) },
             { path: '/admin/members', element: guarded(Permissions.Members, <MembersPage />) },
             { path: '/admin/requirements', element: guarded(Permissions.Claims.ManageRequirements, <RequirementsPage />) },
             { path: '/admin/pilot-report', element: guarded(Permissions.Reports, <PilotReportPage />) },

@@ -4,7 +4,7 @@ import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { http } from '@/shared/api/http';
 import { useSessionStore } from '@/shared/auth/sessionStore';
-import { RequireAuth, RequireOrganization } from './guards';
+import { HomeRedirect, RequireAuth, RequireOrganization } from './guards';
 
 function LoginProbe() {
   const state = useLocation().state as { from?: string } | null;
@@ -39,7 +39,14 @@ const renderAt = (path: string) => {
         element: <RequireAuth />,
         children: [
           { path: '/organizations', element: <OrganizationsProbe /> },
-          { element: <RequireOrganization />, children: [{ path: '/', element: <p>home</p> }, { path: '/claims', element: <p>claims</p> }] },
+          {
+            element: <RequireOrganization />,
+            children: [
+              { path: '/', element: <HomeRedirect><p>home</p></HomeRedirect> },
+              { path: '/claims', element: <p>claims</p> },
+              { path: '/admin/overview', element: <p>platform overview</p> },
+            ],
+          },
         ],
       },
     ],
@@ -101,10 +108,19 @@ describe('RequireOrganization', () => {
     expect(useSessionStore.getState().organization).toBeNull();
   });
 
-  it('lets the platform administrator in without an organization', async () => {
+  it('lets the platform administrator in without an organization, starting on the platform overview', async () => {
     signIn();
     answerConfig(null, { 'AbpTenantManagement.Tenants': true });
     renderAt('/');
+    expect(await screen.findByText('platform overview')).toBeInTheDocument();
+  });
+
+  it('keeps the platform administrator in an organization the API let them visit', async () => {
+    signIn();
+    useSessionStore.getState().selectOrganization({ id: 'o2', code: 'ornek-kasko', visiting: true });
+    answerConfig('o2', { 'Embarance.Claims.Default': true });
+    renderAt('/');
     expect(await screen.findByText('home')).toBeInTheDocument();
+    expect(useSessionStore.getState().organization?.visiting).toBe(true);
   });
 });

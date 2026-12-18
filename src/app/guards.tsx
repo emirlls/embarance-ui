@@ -55,11 +55,11 @@ export function RequirePermission({ permission, children }: { permission: string
   return children;
 }
 
-/** The start page: the dashboard for claim users, tenants for the platform administrator. */
+/** The start page: the dashboard for claim users, the platform overview for the platform administrator. */
 export function HomeRedirect({ children }: { children: ReactNode }) {
   const isPlatformAdmin = useIsPlatformAdmin();
   const { data } = useAppConfig();
-  if (isPlatformAdmin) return <Navigate to="/admin/tenants" replace />;
+  if (isPlatformAdmin) return <Navigate to="/admin/overview" replace />;
   if (!data?.auth.grantedPolicies[Permissions.Claims.Default]) {
     if (data?.auth.grantedPolicies[Permissions.Members]) return <Navigate to="/admin/members" replace />;
   }

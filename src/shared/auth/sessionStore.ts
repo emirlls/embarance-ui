@@ -12,6 +12,8 @@ export interface Session {
 export interface Organization {
   id: string;
   code: string;
+  /** The platform admin opened the organization read-only; members never have this. */
+  visiting?: boolean;
 }
 
 interface SessionState {

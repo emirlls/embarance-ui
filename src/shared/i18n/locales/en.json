@@ -72,7 +72,9 @@
     "account": "My account",
     "closeMenu": "Close menu",
     "members": "Members",
-    "switchOrganization": "Switch organization"
+    "switchOrganization": "Switch organization",
+    "overview": "Overview",
+    "analytics": "Analytics"
   },
   "sla": {
     "overdue": "Overdue ({{when}})"
@@ -374,7 +376,7 @@
   },
   "tenants": {
     "title": "Organizations",
-    "description": "Insurers and adjusting firms that use the platform.",
+    "description": "The organizations on the platform; open one to see its members or to enter it.",
     "new": "New organization",
     "newTitle": "New organization",
     "newDescription": "If an account has this e-mail address, it becomes the organization administrator; otherwise a new account opens with the e-mail address as its user name.",
@@ -845,7 +847,83 @@
     "signUpOnDetail": "Sign-up is open: visitors open their organization and become its administrator.",
     "signUpOffDetail": "Sign-up is closed: only you open organizations.",
     "signUpOpened": "Organization sign-up is open.",
-    "signUpClosed": "Organization sign-up is closed."
+    "signUpClosed": "Organization sign-up is closed.",
+    "period": "Period",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "uploadsSummary": "{{count}} documents uploaded in the last {{days}} days",
+    "documentCount_one": "{{count}} document",
+    "documentCount_other": "{{count}} documents",
+    "claimCount_one": "{{count}} claim",
+    "claimCount_other": "{{count}} claims",
+    "overview": {
+      "title": "Overview",
+      "description": "The organizations and accounts on the platform, and what happened in the period.",
+      "organizations": "Organizations",
+      "accounts": "Accounts",
+      "claims": "Claims",
+      "documents": "Documents",
+      "newInPeriod_one": "+{{count}} in the period",
+      "newInPeriod_other": "+{{count}} in the period",
+      "uploadedInPeriod_one": "{{count}} uploaded in the period",
+      "uploadedInPeriod_other": "{{count}} uploaded in the period",
+      "uploads": "Documents uploaded per day",
+      "claimsByOrganization": "Claims per organization",
+      "noClaims": "No organization has a claim yet.",
+      "recentOrganizations": "Newest organizations",
+      "recentAccounts": "Newest accounts",
+      "all": "All"
+    },
+    "organizations": {
+      "admin": "Administrator",
+      "members": "Members",
+      "claims": "Claims",
+      "documents": "Documents",
+      "createdAt": "Created",
+      "lastActivity": "Last activity",
+      "noActivity": "None yet",
+      "noAdmin": "No administrator",
+      "open": "{{name}} details",
+      "since": "Since {{date}}",
+      "loading": "Organization"
+    },
+    "visit": {
+      "enter": "Open organization",
+      "hint": "You can only view the organization's screens.",
+      "banner": "You are viewing {{name}} as platform admin.",
+      "readOnly": "You cannot change anything; everything you open is written to the organization's audit log.",
+      "leave": "Leave organization"
+    },
+    "users": {
+      "title": "Users",
+      "description": "Every account on the platform, the organizations it works in and its roles.",
+      "search": "Name, user name or e-mail",
+      "organizationFilter": "Organization",
+      "allOrganizations": "All organizations",
+      "person": "Person",
+      "organizations": "Organizations and roles",
+      "lastSignIn": "Last sign-in",
+      "status": "Status",
+      "never": "Never signed in",
+      "createdAt": "Opened {{date}}",
+      "active": "Active",
+      "inactive": "Disabled",
+      "empty": "No accounts yet.",
+      "emptyFiltered": "No account matches.",
+      "disable": "Disable the account of {{name}}",
+      "enable": "Enable the account of {{name}}",
+      "disableTitle": "Disable {{name}}?",
+      "disableDetail": "The account cannot sign in. Its memberships and records stay as they are; you can enable it again at any time.",
+      "disableConfirm": "Disable",
+      "disabled": "{{name}} was disabled.",
+      "enabled": "{{name}} is active again."
+    },
+    "analytics": {
+      "title": "Analytics",
+      "description": "How reading and review perform across the platform and in each organization.",
+      "byOrganization": "By organization",
+      "organization": "Organization"
+    }
   },
   "notFound": {
     "title": "There is no page at this address",
@@ -892,11 +970,13 @@
     "email": "E-mail",
     "submit": "Send link",
     "sentTitle": "Check your e-mail",
-    "sent": "If an account is registered with {{email}}, we sent it a link to choose a new password.",
+    "sent": "We sent a link to choose a new password to {{email}}.",
     "sentHint": "The link is valid for 2 hours. If it has not arrived in a few minutes, look in your spam folder.",
     "backToLogin": "Back to sign in",
     "errors": {
-      "tooManyAttempts": "Too many requests. Wait a few minutes and try again."
+      "tooManyAttempts": "Too many requests. Wait a few minutes and try again.",
+      "notRegistered": "No account uses this e-mail address.",
+      "recentlySent": "A link was sent to this address a short while ago. Check your inbox or try again in a few minutes."
     }
   },
   "resetPassword": {

@@ -4,11 +4,14 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { usePermission } from '@/features/auth/appConfig';
+import { OrganizationPanel } from '@/features/platform/OrganizationPanel';
+import { getOrganizations } from '@/features/platform/platformApi';
 import { SignUpSettingPanel } from '@/features/platform/SignUpSettingPanel';
 import { toApiError } from '@/shared/api/errors';
 import { http } from '@/shared/api/http';
-import { DefaultPageSize, pageOf, type PagedResult } from '@/shared/api/paging';
+import { DefaultPageSize } from '@/shared/api/paging';
 import { Permissions } from '@/shared/domain/permissions';
+import { formatDate, formatNumber, formatRelative } from '@/shared/lib/format';
 import { useDebounced } from '@/shared/lib/useDebounced';
 import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm';
@@ -25,9 +28,12 @@ interface Tenant {
   concurrencyStamp: string;
 }
 
+/** What the dialogs need of an organization; renaming reads the current concurrency stamp itself. */
+type TenantRef = Pick<Tenant, 'id' | 'name'>;
+
 const base = '/api/multi-tenancy/tenants';
 
-function TenantDialog({ tenant, open, onOpenChange }: { tenant?: Tenant; open: boolean; onOpenChange: (open: boolean) => void }) {
+function TenantDialog({ tenant, open, onOpenChange }: { tenant?: TenantRef; open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
@@ -36,10 +42,12 @@ function TenantDialog({ tenant, open, onOpenChange }: { tenant?: Tenant; open: b
   useEffect(() => { if (open) { setName(tenant?.name ?? ''); setEmail(''); setPassword(''); } }, [open, tenant]);
 
   const save = useMutation({
-    mutationFn: async () => tenant
-      ? (await http.put<Tenant>(`${base}/${tenant.id}`, { name: name.trim(), concurrencyStamp: tenant.concurrencyStamp })).data
-      : (await http.post<Tenant>(base, { name: name.trim(), adminEmailAddress: email.trim(), adminPassword: password })).data,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tenants'] }),
+    mutationFn: async () => {
+      if (!tenant) return (await http.post<Tenant>(base, { name: name.trim(), adminEmailAddress: email.trim(), adminPassword: password })).data;
+      const current = (await http.get<Tenant>(`${base}/${tenant.id}`)).data;
+      return (await http.put<Tenant>(`${base}/${tenant.id}`, { name: name.trim(), concurrencyStamp: current.concurrencyStamp })).data;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['platform-organizations'] }),
   });
 
   const valid = name.trim() && (tenant || (email.trim() && password));
@@ -87,20 +95,21 @@ export function TenantsPage() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
-  const [editing, setEditing] = useState<Tenant | 'new' | null>(null);
-  const [deleting, setDeleting] = useState<Tenant | null>(null);
+  const [editing, setEditing] = useState<TenantRef | 'new' | null>(null);
+  const [deleting, setDeleting] = useState<TenantRef | null>(null);
+  const [opened, setOpened] = useState<string | null>(null);
   const filter = useDebounced(search.trim());
   const canManagePlatform = usePermission(Permissions.PlatformSettings);
   const can = { create: usePermission(Permissions.TenantsCreate), update: usePermission(Permissions.TenantsUpdate), remove: usePermission(Permissions.TenantsDelete) };
 
   const tenants = useQuery({
-    queryKey: ['tenants', filter, page],
-    queryFn: async () => (await http.get<PagedResult<Tenant>>(base, { params: { filter: filter || undefined, sorting: 'name', ...pageOf(page) } })).data,
+    queryKey: ['platform-organizations', filter, page],
+    queryFn: () => getOrganizations({ filter, page }),
     placeholderData: keepPreviousData,
   });
   const remove = useMutation({
     mutationFn: (id: string) => http.delete(`${base}/${id}`),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tenants'] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['platform-organizations'] }),
   });
 
   const confirmDelete = async () => {
@@ -131,12 +140,39 @@ export function TenantsPage() {
         ) : (
           <>
             <Table>
-              <thead><tr><Th>{t('tenants.name')}</Th><Th className="w-32"><span className="sr-only">{t('common.actions')}</span></Th></tr></thead>
+              <thead>
+                <tr>
+                  <Th>{t('tenants.name')}</Th>
+                  <Th>{t('platform.organizations.admin')}</Th>
+                  <Th className="text-right">{t('platform.organizations.members')}</Th>
+                  <Th className="text-right">{t('platform.organizations.claims')}</Th>
+                  <Th className="text-right">{t('platform.organizations.documents')}</Th>
+                  <Th>{t('platform.organizations.lastActivity')}</Th>
+                  <Th className="w-24"><span className="sr-only">{t('common.actions')}</span></Th>
+                </tr>
+              </thead>
               <tbody>
                 {tenants.data.items.map((tenant) => (
                   <Tr key={tenant.id}>
-                    <Td className="font-medium">{tenant.name}</Td>
-                    <Td className="text-right">
+                    <Td>
+                      <button type="button" className="text-left font-medium text-petrol hover:underline" aria-label={t('platform.organizations.open', { name: tenant.name })} onClick={() => setOpened(tenant.id)}>
+                        {tenant.name}
+                      </button>
+                      <span className="block text-[12px] text-ink-faint">{t('platform.organizations.since', { date: formatDate(tenant.createdAt) })}</span>
+                    </Td>
+                    <Td>
+                      {tenant.adminName ? (
+                        <>
+                          <span className="block">{tenant.adminName}</span>
+                          <span className="block text-[13px] text-ink-faint">{tenant.adminEmail}</span>
+                        </>
+                      ) : <span className="text-ink-faint">{t('platform.organizations.noAdmin')}</span>}
+                    </Td>
+                    <Td className="text-right tabular-nums">{formatNumber(tenant.members)}</Td>
+                    <Td className="text-right tabular-nums">{formatNumber(tenant.claims)}</Td>
+                    <Td className="text-right tabular-nums">{formatNumber(tenant.documents)}</Td>
+                    <Td className="whitespace-nowrap text-ink-soft">{tenant.lastActivityAt ? formatRelative(tenant.lastActivityAt) : t('platform.organizations.noActivity')}</Td>
+                    <Td className="whitespace-nowrap text-right">
                       {can.update ? <Button variant="ghost" size="icon" aria-label={t('tenants.rename', { name: tenant.name })} onClick={() => setEditing(tenant)}><Pencil /></Button> : null}
                       {can.remove ? <Button variant="ghost" size="icon" aria-label={t('tenants.delete', { name: tenant.name })} onClick={() => setDeleting(tenant)}><Trash2 /></Button> : null}
                     </Td>
@@ -148,6 +184,7 @@ export function TenantsPage() {
           </>
         )}
       </Panel>
+      <OrganizationPanel organizationId={opened} onClose={() => setOpened(null)} />
       <TenantDialog tenant={editing === 'new' || !editing ? undefined : editing} open={editing !== null} onOpenChange={(o) => !o && setEditing(null)} />
       <ConfirmDialog
         open={deleting !== null}

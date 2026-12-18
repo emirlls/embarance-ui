@@ -1,12 +1,13 @@
 import {
-  ArrowLeftRight, BarChart3, Building2, ChevronsUpDown, ClipboardCheck, FileStack, LayoutDashboard, ListChecks, LogOut, Menu as MenuIcon, ScrollText,
-  ShieldCheck, UserRound, Users, X,
+  ArrowLeftRight, BarChart3, Building2, ChevronsUpDown, ClipboardCheck, FileStack, Gauge, LayoutDashboard, LineChart, ListChecks, LogOut,
+  Menu as MenuIcon, ScrollText, ShieldCheck, UserRound, Users, UsersRound, X,
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAppConfig, useIsPlatformAdmin } from '@/features/auth/appConfig';
+import { VisitBanner } from '@/features/platform/VisitBanner';
 import { useSignOut } from '@/features/auth/session';
 import { getMyOrganizations, myOrganizationsKey } from '@/features/organizations/organizationsApi';
 import { useSessionStore } from '@/shared/auth/sessionStore';
@@ -34,7 +35,10 @@ const workItems: NavItem[] = [
 ];
 
 const adminItems: NavItem[] = [
+  { to: '/admin/overview', label: 'nav.overview', icon: Gauge, permission: Permissions.PlatformOverview, platformOnly: true },
   { to: '/admin/tenants', label: 'nav.tenants', icon: Building2, permission: Permissions.Tenants, platformOnly: true },
+  { to: '/admin/users', label: 'nav.users', icon: UsersRound, permission: Permissions.PlatformUsers, platformOnly: true },
+  { to: '/admin/analytics', label: 'nav.analytics', icon: LineChart, permission: Permissions.PlatformAnalytics, platformOnly: true },
   { to: '/admin/members', label: 'nav.members', icon: Users, permission: Permissions.Members },
   { to: '/admin/requirements', label: 'nav.requirements', icon: ShieldCheck, permission: Permissions.Claims.ManageRequirements },
   { to: '/admin/pilot-report', label: 'nav.pilotReport', icon: BarChart3, permission: Permissions.Reports },
@@ -128,13 +132,13 @@ export function AppShell() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium text-white">{displayName}</span>
-                  <span className="block truncate text-[13px] text-white/60">{isPlatformAdmin ? t('nav.platformAdmin') : role !== undefined ? t(`roles.${RoleKeys[role]}.name`) : organization?.code}</span>
+                  <span className="block truncate text-[13px] text-white/60">{isPlatformAdmin || organization?.visiting ? t('nav.platformAdmin') : role !== undefined ? t(`roles.${RoleKeys[role]}.name`) : organization?.code}</span>
                 </span>
                 <ChevronsUpDown className="size-4 text-white/60" aria-hidden />
               </button>
             </MenuTrigger>
             <MenuContent side="top" align="start" className="min-w-52">
-              {organization ? (
+              {organization && !organization.visiting ? (
                 <MenuItem onSelect={() => navigate('/organizations', { state: { switching: true } })}>
                   <ArrowLeftRight />{t('nav.switchOrganization')}
                 </MenuItem>
@@ -150,6 +154,7 @@ export function AppShell() {
         </div>
       </aside>
       <main id="main" className="min-w-0 px-4 py-6 sm:px-6 lg:px-8">
+        <VisitBanner />
         <Outlet />
       </main>
     </div>
