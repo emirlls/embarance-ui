@@ -42,6 +42,9 @@ export function LoginPage() {
     defaultValues: { userName: '', password: '' },
   });
 
+  // A page that sent the person here (a changed password) leaves a line to show above the form.
+  const notice = (location.state as { notice?: string } | null)?.notice;
+
   if (signedIn) return <Navigate to="/" replace />;
 
   const onSubmit = handleSubmit(async (values) => {
@@ -59,6 +62,7 @@ export function LoginPage() {
     <AuthLayout>
       <h1 className="text-[22px]">{t('login.title')}</h1>
       <p className="mt-1 text-ink-soft">{t('login.subtitle')}</p>
+      {notice ? <p role="status" className="mt-4 rounded-control bg-petrol-soft px-3 py-2 text-ink">{t(notice)}</p> : null}
       <form className="mt-6 flex flex-col gap-4" onSubmit={onSubmit} noValidate>
         <Field label={t('login.userName')} htmlFor="userName" error={formState.errors.userName && t('validation.required')}>
           <Input id="userName" autoComplete="username" autoCapitalize="none" spellCheck={false} aria-invalid={!!formState.errors.userName} {...register('userName')} />
@@ -66,6 +70,7 @@ export function LoginPage() {
         <Field label={t('login.password')} htmlFor="password" error={formState.errors.password && t('validation.required')}>
           <Input id="password" type="password" autoComplete="current-password" aria-invalid={!!formState.errors.password} {...register('password')} />
         </Field>
+        <Link to="/forgot-password" className="-mt-2 w-fit text-[13px] font-medium text-petrol hover:underline">{t('login.forgotPassword')}</Link>
         {errorKey ? <p role="alert" className="rounded-control bg-risk-soft px-3 py-2 text-risk">{t(errorKey)}</p> : null}
         <Button type="submit" loading={formState.isSubmitting} className="mt-2">{t('login.submit')}</Button>
       </form>

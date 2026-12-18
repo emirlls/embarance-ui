@@ -4,12 +4,12 @@ import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
 import '@/shared/i18n';
 
-/** Renders with a fresh query cache and a router, as the app does. */
-export function renderWithProviders(ui: ReactNode) {
+/** Renders with a fresh query cache and a router, as the app does; `route` is the address it starts at. */
+export function renderWithProviders(ui: ReactNode, { route = '/' }: { route?: string } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter>{ui}</MemoryRouter>
+      <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
     </QueryClientProvider>,
   );
 }
