@@ -9,6 +9,7 @@ import { cn } from '@/shared/lib/cn';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Field, Input, NativeSelect, Textarea } from '@/shared/ui/field';
+import { formatHintKey } from '../fieldFormats';
 import type { ReviewedField } from '../types';
 
 export interface DecideInput {
@@ -42,6 +43,9 @@ function FieldEditor({ field, editable, busy, onDecide }: {
   const [mode, setMode] = useState<'correct' | 'reject' | null>(null);
   const [value, setValue] = useState(field.isMasked ? '' : (field.value ?? ''));
   const [note, setNote] = useState('');
+  const formatKey = formatHintKey(field.type);
+  const format = formatKey ? t(formatKey) : undefined;
+  const invalid = !decided(field) && field.reviewReason === FieldReviewReason.InvalidValue;
   const isRejected = decided(field) && field.decision === FieldDecisionKind.Rejected;
   const canConfirm = editable && !isRejected && field.normalizedValue !== null && !(decided(field) && field.decision === FieldDecisionKind.Confirmed);
 
@@ -52,6 +56,9 @@ function FieldEditor({ field, editable, busy, onDecide }: {
 
   return (
     <div className="flex flex-col gap-3 border-t border-line bg-paper/60 px-4 py-3">
+      {invalid && format ? (
+        <p role="note" className="rounded-control bg-marker-soft px-2.5 py-1.5 text-[13px] text-ink">{t('review.expectedFormat', { format })}</p>
+      ) : null}
       {field.modelValue !== null && field.modelValue !== field.value ? (
         <p className="text-[13px] text-ink-soft">{t('review.modelRead')}: <span className="text-ink">{field.modelValue}</span></p>
       ) : null}
@@ -69,7 +76,7 @@ function FieldEditor({ field, editable, busy, onDecide }: {
 
       {mode === 'correct' ? (
         <form className="flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); if (value.trim()) void submit(FieldDecisionKind.Corrected); }}>
-          <Field label={t('review.correctValue')} htmlFor={`value-${field.key}`}>
+          <Field label={t('review.correctValue')} htmlFor={`value-${field.key}`} hint={format}>
             <Input id={`value-${field.key}`} autoFocus value={value} onChange={(e) => setValue(e.target.value)} />
           </Field>
           <Field label={t('review.note')} htmlFor={`note-${field.key}`}>

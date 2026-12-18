@@ -309,7 +309,8 @@
     "addFieldTitle": "Modelin okumadığı bir alan ekleyin",
     "field": "Alan",
     "value": "Değer",
-    "add": "Ekle"
+    "add": "Ekle",
+    "expectedFormat": "Beklenen biçim: {{format}}"
   },
   "queue": {
     "title": "İnceleme kuyruğu",
@@ -989,5 +990,15 @@
     "invalidTitle": "Bağlantı kullanılamıyor",
     "invalid": "Bu bağlantı geçersiz ya da süresi dolmuş.",
     "requestNew": "Yeni bağlantı iste"
+  },
+  "fieldFormat": {
+    "date": "Gün.ay.yıl, örneğin 14.12.2026",
+    "time": "Saat:dakika, örneğin 08:45",
+    "money": "Tutar, örneğin 2.500,00 veya 2.500,00 TL",
+    "currency": "Para birimi: TL, EUR, USD veya GBP",
+    "plateNumber": "İl kodu, harfler ve rakamlar, örneğin 34 ABC 123",
+    "vin": "17 harf ve rakam (I, O ve Q olmadan), örneğin VF1RJA00967482915",
+    "nationalId": "11 haneli T.C. kimlik numarası, 0 ile başlamaz",
+    "year": "Dört haneli yıl, örneğin 2021"
   }
 }

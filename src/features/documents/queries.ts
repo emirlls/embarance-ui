@@ -34,11 +34,11 @@ export const useDocument = (id: string) =>
 export const useDocumentPages = (id: string, version: number, enabled = true) =>
   useQuery({ queryKey: documentKeys.pages(id, version), queryFn: () => documentsApi.pages(id, version), enabled });
 
-/** The file of a version as an object URL; the caller's component revokes nothing, the cache keeps one per version. */
+/** The file of a version, kept once per version; the viewer makes and lets go of any address it needs. */
 export const useDocumentPreview = (id: string, version: number, enabled = true) =>
   useQuery({
     queryKey: documentKeys.preview(id, version),
-    queryFn: async () => URL.createObjectURL(await documentsApi.preview(id, version)),
+    queryFn: () => documentsApi.preview(id, version),
     enabled,
     staleTime: Infinity,
     gcTime: 5 * 60_000,
