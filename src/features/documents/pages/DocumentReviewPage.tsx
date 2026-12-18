@@ -170,7 +170,7 @@ export function DocumentReviewPage() {
               ) : null}
             </div>
             <div className="max-h-[78vh] overflow-auto bg-paper p-3">
-              <DocumentViewer url={preview.data} contentType={current?.contentType} pageNumber={pageNumber} page={page} focus={focus} mode={mode} />
+              <DocumentViewer file={preview.data} contentType={current?.contentType} pageNumber={pageNumber} page={page} focus={focus} mode={mode} />
             </div>
           </Panel>
 

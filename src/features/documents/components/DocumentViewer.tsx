@@ -71,20 +71,45 @@ function PdfPage({ pdf, pageNumber, focus }: { pdf: PDFDocumentProxy; pageNumber
   );
 }
 
-function usePdf(url: string | undefined) {
+/**
+ * Opens a PDF from its bytes. The reader is not given a blob: address: the site's content security policy lets
+ * scripts fetch only its own and the API's addresses.
+ */
+function usePdf(file: Blob | undefined) {
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    if (!url) return;
+    if (!file) return;
     setFailed(false);
-    const task = getDocument({ url });
-    task.promise.then(setPdf, () => setFailed(true));
+    let task: ReturnType<typeof getDocument> | null = null;
+    let closed = false;
+    void file.arrayBuffer().then((bytes) => {
+      if (closed) return;
+      task = getDocument({ data: new Uint8Array(bytes) });
+      task.promise.then(setPdf, () => setFailed(true));
+    }, () => setFailed(true));
     return () => {
+      closed = true;
       setPdf(null);
-      void task.destroy();
+      void task?.destroy();
     };
-  }, [url]);
+  }, [file]);
   return { pdf, failed };
+}
+
+/** An address for the file while the component shows it, let go when it no longer does. */
+function useObjectUrl(file: Blob | undefined) {
+  const [url, setUrl] = useState<string>();
+  useEffect(() => {
+    if (!file) return;
+    const created = URL.createObjectURL(file);
+    setUrl(created);
+    return () => {
+      URL.revokeObjectURL(created);
+      setUrl(undefined);
+    };
+  }, [file]);
+  return url;
 }
 
 export function PageText({ page, quote }: { page: DocumentPage | undefined; quote: string | null }) {
@@ -106,7 +131,7 @@ export function PageText({ page, quote }: { page: DocumentPage | undefined; quot
 }
 
 interface ViewerProps {
-  url: string | undefined;
+  file: Blob | undefined;
   contentType: string | undefined;
   pageNumber: number;
   page: DocumentPage | undefined;
@@ -114,21 +139,29 @@ interface ViewerProps {
   mode: 'document' | 'text';
 }
 
-export function DocumentViewer({ url, contentType, pageNumber, page, focus, mode }: ViewerProps) {
-  const { t } = useTranslation();
+export function DocumentViewer({ file, contentType, pageNumber, page, focus, mode }: ViewerProps) {
   const isPdf = contentType === 'application/pdf';
-  const { pdf, failed } = usePdf(isPdf && mode === 'document' ? url : undefined);
-
   if (mode === 'text') return <PageText page={page} quote={focus.quote} />;
+  return isPdf
+    ? <PdfView file={file} pageNumber={pageNumber} focus={focus} />
+    : <ImageView file={file} pageNumber={pageNumber} focus={focus} />;
+}
+
+function ImageView({ file, pageNumber, focus }: { file: Blob | undefined; pageNumber: number; focus: Focus }) {
+  const { t } = useTranslation();
+  const url = useObjectUrl(file);
   if (!url) return <Loading label={t('review.loadingFile')} />;
-  if (!isPdf) {
-    return (
-      <div className="relative">
-        <img src={url} alt={t('review.pageImage', { page: pageNumber })} className="block w-full bg-white" />
-        <Overlay box={focus.box} />
-      </div>
-    );
-  }
+  return (
+    <div className="relative">
+      <img src={url} alt={t('review.pageImage', { page: pageNumber })} className="block w-full bg-white" />
+      <Overlay box={focus.box} />
+    </div>
+  );
+}
+
+function PdfView({ file, pageNumber, focus }: { file: Blob | undefined; pageNumber: number; focus: Focus }) {
+  const { t } = useTranslation();
+  const { pdf, failed } = usePdf(file);
   if (failed) return <p className="p-6 text-risk">{t('review.renderFailed')}</p>;
   if (!pdf) return <Loading label={t('review.loadingFile')} />;
   return <PdfPage pdf={pdf} pageNumber={Math.min(pageNumber, pdf.numPages)} focus={focus} />;

@@ -309,7 +309,8 @@
     "addFieldTitle": "Add a field the model missed",
     "field": "Field",
     "value": "Value",
-    "add": "Add"
+    "add": "Add",
+    "expectedFormat": "Expected format: {{format}}"
   },
   "queue": {
     "title": "Review queue",
@@ -989,5 +990,15 @@
     "invalidTitle": "This link cannot be used",
     "invalid": "This link is invalid or has expired.",
     "requestNew": "Request a new link"
+  },
+  "fieldFormat": {
+    "date": "Day.month.year, for example 14.12.2026",
+    "time": "Hour:minute, for example 08:45",
+    "money": "An amount, for example 2.500,00 or 2.500,00 TL",
+    "currency": "A currency: TL, EUR, USD or GBP",
+    "plateNumber": "Province code, letters and digits, for example 34 ABC 123",
+    "vin": "17 letters and digits (no I, O or Q), for example VF1RJA00967482915",
+    "nationalId": "An 11-digit Turkish identity number, not starting with 0",
+    "year": "A four-digit year, for example 2021"
   }
 }

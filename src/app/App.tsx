@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from 'react-router';
-import { Toaster } from 'sonner';
 import { toApiError } from '@/shared/api/errors';
+import { Notifications } from '@/shared/ui/notifications';
 import { router } from './router';
 
 const queryClient = new QueryClient({
@@ -22,7 +22,7 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
-      <Toaster position="top-right" richColors closeButton />
+      <Notifications />
     </QueryClientProvider>
   );
 }
