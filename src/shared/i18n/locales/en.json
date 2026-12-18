@@ -50,7 +50,8 @@
       "unexpected": "Could not sign in. Try again."
     },
     "noAccount": "No organization yet?",
-    "openOrganization": "Open your organization"
+    "openOrganization": "Open your organization",
+    "forgotPassword": "Forgot password"
   },
   "nav": {
     "main": "Main menu",
@@ -884,5 +885,29 @@
     "removed": "{{name}} was removed.",
     "restored": "{{name}} is a member again.",
     "roleChanged": "{{name}} is now {{role}}."
+  },
+  "forgotPassword": {
+    "title": "Forgot your password?",
+    "subtitle": "Enter the e-mail address of your account and we will send you a link to choose a new password.",
+    "email": "E-mail",
+    "submit": "Send link",
+    "sentTitle": "Check your e-mail",
+    "sent": "If an account is registered with {{email}}, we sent it a link to choose a new password.",
+    "sentHint": "The link is valid for 2 hours. If it has not arrived in a few minutes, look in your spam folder.",
+    "backToLogin": "Back to sign in",
+    "errors": {
+      "tooManyAttempts": "Too many requests. Wait a few minutes and try again."
+    }
+  },
+  "resetPassword": {
+    "title": "Choose a new password",
+    "subtitle": "After the change you sign in with your new password.",
+    "password": "New password",
+    "repeatPassword": "Repeat new password",
+    "submit": "Change password",
+    "done": "Your password has changed. Sign in with your new password.",
+    "invalidTitle": "This link cannot be used",
+    "invalid": "This link is invalid or has expired.",
+    "requestNew": "Request a new link"
   }
 }

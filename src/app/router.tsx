@@ -17,6 +17,8 @@ import { RouteError } from './RouteError';
 // Public pages load on their own, so the console does not carry the introduction and the other way round.
 const WelcomePage = lazy(() => import('@/features/welcome/WelcomePage').then((m) => ({ default: m.WelcomePage })));
 const RegisterPage = lazy(() => import('@/features/auth/RegisterPage').then((m) => ({ default: m.RegisterPage })));
+const ForgotPasswordPage = lazy(() => import('@/features/auth/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import('@/features/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })));
 
 const publicPage = (element: ReactNode) => <Suspense fallback={<div className="min-h-dvh bg-paper" />}>{element}</Suspense>;
 
@@ -39,6 +41,8 @@ export const routes = [
   { path: '/welcome', element: publicPage(<WelcomePage />), errorElement: <RouteError /> },
   { path: '/login', element: <LoginPage /> },
   { path: '/register', element: publicPage(<RegisterPage />), errorElement: <RouteError /> },
+  { path: '/forgot-password', element: publicPage(<ForgotPasswordPage />), errorElement: <RouteError /> },
+  { path: '/reset-password', element: publicPage(<ResetPasswordPage />), errorElement: <RouteError /> },
   {
     element: <RequireAuth />,
     children: [

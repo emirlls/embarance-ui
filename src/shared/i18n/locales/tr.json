@@ -50,7 +50,8 @@
       "unexpected": "Oturum açılamadı. Tekrar deneyin."
     },
     "noAccount": "Organizasyonunuz henüz yok mu?",
-    "openOrganization": "Organizasyonunuzu açın"
+    "openOrganization": "Organizasyonunuzu açın",
+    "forgotPassword": "Parolamı unuttum"
   },
   "nav": {
     "main": "Ana menü",
@@ -884,5 +885,29 @@
     "removed": "{{name}} üyelikten çıkarıldı.",
     "restored": "{{name}} yeniden üye.",
     "roleChanged": "{{name}} artık {{role}}."
+  },
+  "forgotPassword": {
+    "title": "Parolanızı mı unuttunuz?",
+    "subtitle": "Hesabınızın e-posta adresini yazın; yeni parola belirlemeniz için bir bağlantı gönderelim.",
+    "email": "E-posta",
+    "submit": "Bağlantı gönder",
+    "sentTitle": "E-postanızı kontrol edin",
+    "sent": "{{email}} adresiyle kayıtlı bir hesap varsa yeni parola belirleme bağlantısını gönderdik.",
+    "sentHint": "Bağlantı 2 saat geçerlidir. Birkaç dakika içinde gelmezse istenmeyen e-posta klasörüne bakın.",
+    "backToLogin": "Oturum açmaya dön",
+    "errors": {
+      "tooManyAttempts": "Çok fazla istek yapıldı. Birkaç dakika bekleyip tekrar deneyin."
+    }
+  },
+  "resetPassword": {
+    "title": "Yeni parola belirleyin",
+    "subtitle": "Değiştirdikten sonra yeni parolanızla oturum açarsınız.",
+    "password": "Yeni parola",
+    "repeatPassword": "Yeni parola tekrarı",
+    "submit": "Parolayı değiştir",
+    "done": "Parolanız değişti. Yeni parolanızla oturum açın.",
+    "invalidTitle": "Bağlantı kullanılamıyor",
+    "invalid": "Bu bağlantı geçersiz ya da süresi dolmuş.",
+    "requestNew": "Yeni bağlantı iste"
   }
 }
