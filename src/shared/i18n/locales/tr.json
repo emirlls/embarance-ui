@@ -72,7 +72,9 @@
     "account": "Hesabım",
     "closeMenu": "Menüyü kapat",
     "members": "Üyeler",
-    "switchOrganization": "Organizasyon değiştir"
+    "switchOrganization": "Organizasyon değiştir",
+    "overview": "Genel bakış",
+    "analytics": "Analizler"
   },
   "sla": {
     "overdue": "Gecikti ({{when}})"
@@ -374,7 +376,7 @@
   },
   "tenants": {
     "title": "Kurumlar",
-    "description": "Platformu kullanan sigorta şirketleri ve ekspertiz büroları.",
+    "description": "Platformdaki kurumlar; bir kurumu açınca üyelerini görür, kuruma girebilirsiniz.",
     "new": "Yeni kurum",
     "newTitle": "Yeni kurum",
     "newDescription": "Bu e-postayla bir hesap varsa organizasyonun yöneticisi o hesap olur; yoksa e-posta kullanıcı adı olarak yeni bir hesap açılır.",
@@ -845,7 +847,83 @@
     "signUpOnDetail": "Kayıt açık: ziyaretçiler organizasyonlarını kendileri açar ve yöneticisi olur.",
     "signUpOffDetail": "Kayıt kapalı: organizasyonları yalnızca siz açarsınız.",
     "signUpOpened": "Organizasyon kaydı açıldı.",
-    "signUpClosed": "Organizasyon kaydı kapatıldı."
+    "signUpClosed": "Organizasyon kaydı kapatıldı.",
+    "period": "Dönem",
+    "days_one": "{{count}} gün",
+    "days_other": "{{count}} gün",
+    "uploadsSummary": "Son {{days}} günde {{count}} belge yüklendi",
+    "documentCount_one": "{{count}} belge",
+    "documentCount_other": "{{count}} belge",
+    "claimCount_one": "{{count}} dosya",
+    "claimCount_other": "{{count}} dosya",
+    "overview": {
+      "title": "Genel bakış",
+      "description": "Platformdaki kurumlar, hesaplar ve seçilen dönemdeki hareket.",
+      "organizations": "Kurum",
+      "accounts": "Hesap",
+      "claims": "Hasar dosyası",
+      "documents": "Belge",
+      "newInPeriod_one": "Bu dönemde +{{count}}",
+      "newInPeriod_other": "Bu dönemde +{{count}}",
+      "uploadedInPeriod_one": "Bu dönemde {{count}} yüklendi",
+      "uploadedInPeriod_other": "Bu dönemde {{count}} yüklendi",
+      "uploads": "Günlük belge yüklemeleri",
+      "claimsByOrganization": "Kurum başına hasar dosyası",
+      "noClaims": "Henüz hiçbir kurumda hasar dosyası yok.",
+      "recentOrganizations": "En yeni kurumlar",
+      "recentAccounts": "En yeni hesaplar",
+      "all": "Tümü"
+    },
+    "organizations": {
+      "admin": "Yönetici",
+      "members": "Üye",
+      "claims": "Dosya",
+      "documents": "Belge",
+      "createdAt": "Kuruluş",
+      "lastActivity": "Son etkinlik",
+      "noActivity": "Henüz yok",
+      "noAdmin": "Yönetici yok",
+      "open": "{{name}} ayrıntıları",
+      "since": "{{date}} tarihinden beri",
+      "loading": "Kurum"
+    },
+    "visit": {
+      "enter": "Kuruma gir",
+      "hint": "Kurumun ekranlarını yalnızca görüntüleyebilirsiniz.",
+      "banner": "{{name}} kurumunu platform yöneticisi olarak görüntülüyorsunuz.",
+      "readOnly": "Değişiklik yapamazsınız; açtığınız her şey kurumun denetim kaydına yazılır.",
+      "leave": "Kurumdan çık"
+    },
+    "users": {
+      "title": "Kullanıcılar",
+      "description": "Platformdaki tüm hesaplar, çalıştıkları kurumlar ve rolleri.",
+      "search": "Ad, kullanıcı adı veya e-posta",
+      "organizationFilter": "Kurum",
+      "allOrganizations": "Tüm kurumlar",
+      "person": "Kişi",
+      "organizations": "Kurumlar ve roller",
+      "lastSignIn": "Son oturum",
+      "status": "Durum",
+      "never": "Hiç oturum açmadı",
+      "createdAt": "Açılış: {{date}}",
+      "active": "Etkin",
+      "inactive": "Devre dışı",
+      "empty": "Henüz hesap yok.",
+      "emptyFiltered": "Aramaya uyan hesap yok.",
+      "disable": "{{name}} hesabını devre dışı bırak",
+      "enable": "{{name}} hesabını etkinleştir",
+      "disableTitle": "{{name}} devre dışı bırakılsın mı?",
+      "disableDetail": "Hesap oturum açamaz. Üyelikleri ve kayıtları olduğu gibi kalır; istediğiniz zaman yeniden etkinleştirebilirsiniz.",
+      "disableConfirm": "Devre dışı bırak",
+      "disabled": "{{name}} devre dışı bırakıldı.",
+      "enabled": "{{name}} yeniden etkin."
+    },
+    "analytics": {
+      "title": "Analizler",
+      "description": "Belge okuma ve incelemenin tüm platformdaki ve her kurumdaki ölçümleri.",
+      "byOrganization": "Kurumlara göre",
+      "organization": "Kurum"
+    }
   },
   "notFound": {
     "title": "Bu adreste bir sayfa yok",
@@ -892,11 +970,13 @@
     "email": "E-posta",
     "submit": "Bağlantı gönder",
     "sentTitle": "E-postanızı kontrol edin",
-    "sent": "{{email}} adresiyle kayıtlı bir hesap varsa yeni parola belirleme bağlantısını gönderdik.",
+    "sent": "Yeni parola belirleme bağlantısını {{email}} adresine gönderdik.",
     "sentHint": "Bağlantı 2 saat geçerlidir. Birkaç dakika içinde gelmezse istenmeyen e-posta klasörüne bakın.",
     "backToLogin": "Oturum açmaya dön",
     "errors": {
-      "tooManyAttempts": "Çok fazla istek yapıldı. Birkaç dakika bekleyip tekrar deneyin."
+      "tooManyAttempts": "Çok fazla istek yapıldı. Birkaç dakika bekleyip tekrar deneyin.",
+      "notRegistered": "Bu e-posta adresiyle kayıtlı hesap yok.",
+      "recentlySent": "Bu adrese kısa süre önce bir bağlantı gönderildi. Gelen kutunuza bakın ya da birkaç dakika sonra tekrar deneyin."
     }
   },
   "resetPassword": {

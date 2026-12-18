@@ -18,9 +18,15 @@ const sendMock = vi.mocked(sendPasswordResetLink);
 const verifyMock = vi.mocked(verifyPasswordResetLink);
 const resetMock = vi.mocked(resetPassword);
 
-const failWith = (status: number, message?: string) =>
+const failWith = (status: number, message?: string, code?: string) =>
   new AxiosError('failed', 'ERR_BAD_REQUEST', undefined, undefined,
-    { status, data: { error: { message } }, headers: {}, statusText: '', config: {} } as AxiosResponse);
+    { status, data: { error: { message, code } }, headers: {}, statusText: '', config: {} } as AxiosResponse);
+
+const requestLink = async (email = 'emir@example.test') => {
+  const user = userEvent.setup();
+  await user.type(screen.getByLabelText('E-posta'), email);
+  await user.click(screen.getByRole('button', { name: 'Bağlantı gönder' }));
+};
 
 const resetLink = '/reset-password?userId=u-1&resetToken=a%2Bb%2Fc%3D';
 
@@ -51,15 +57,31 @@ describe('password reset', () => {
     expect(screen.getByRole('link', { name: 'Parolamı unuttum' })).toHaveAttribute('href', '/forgot-password');
   });
 
-  it('sends the link and answers the same whether or not the address has an account', async () => {
+  it('sends the link to the account with the address', async () => {
     sendMock.mockResolvedValue();
     renderWithProviders(<ForgotPasswordPage />);
-    const user = userEvent.setup();
-    await user.type(screen.getByLabelText('E-posta'), ' emir@example.test ');
-    await user.click(screen.getByRole('button', { name: 'Bağlantı gönder' }));
+    await requestLink(' emir@example.test ');
 
     expect(sendMock).toHaveBeenCalledWith('emir@example.test');
-    expect(await screen.findByText(/emir@example.test adresiyle kayıtlı bir hesap varsa/)).toBeInTheDocument();
+    expect(await screen.findByText('Yeni parola belirleme bağlantısını emir@example.test adresine gönderdik.')).toBeInTheDocument();
+  });
+
+  it('says so under the field when no account uses the address', async () => {
+    sendMock.mockRejectedValue(failWith(400, 'x', 'Embarance:Account:EmailNotRegistered'));
+    renderWithProviders(<ForgotPasswordPage />);
+    await requestLink();
+
+    expect(await screen.findByText('Bu e-posta adresiyle kayıtlı hesap yok.')).toBeInTheDocument();
+    expect(screen.getByLabelText('E-posta')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.queryByText(/adresine gönderdik/)).not.toBeInTheDocument();
+  });
+
+  it('asks to wait when a link was sent a short while ago', async () => {
+    sendMock.mockRejectedValue(failWith(400, 'x', 'Embarance:Account:ResetLinkRecentlySent'));
+    renderWithProviders(<ForgotPasswordPage />);
+    await requestLink();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Bu adrese kısa süre önce bir bağlantı gönderildi.');
   });
 
   it('asks for a valid e-mail address before sending anything', async () => {

@@ -17,12 +17,12 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>;
 
-/** Asks for the address of the account and sends a link to choose a new password. */
+/** Asks for the address of the account and sends a link to choose a new password, or says why it sent none. */
 export function ForgotPasswordPage() {
   const { t } = useTranslation();
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [errorKey, setErrorKey] = useState<string | null>(null);
-  const { register, handleSubmit, formState } = useForm<FormValues>({
+  const { register, handleSubmit, formState, setError } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { email: '' },
   });
@@ -33,7 +33,14 @@ export function ForgotPasswordPage() {
       await sendPasswordResetLink(email);
       setSentTo(email);
     } catch (error) {
-      setErrorKey(toApiError(error).status === 429 ? 'forgotPassword.errors.tooManyAttempts' : 'login.errors.unexpected');
+      const { status, code } = toApiError(error);
+      if (code === 'Embarance:Account:EmailNotRegistered') {
+        setError('email', { message: 'forgotPassword.errors.notRegistered' }, { shouldFocus: true });
+      } else if (code === 'Embarance:Account:ResetLinkRecentlySent') {
+        setErrorKey('forgotPassword.errors.recentlySent');
+      } else {
+        setErrorKey(status === 429 ? 'forgotPassword.errors.tooManyAttempts' : 'login.errors.unexpected');
+      }
     }
   });
 

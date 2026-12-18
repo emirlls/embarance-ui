@@ -10,7 +10,7 @@ type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean };
  * Calls about the account itself, its organizations and opening one belong to the platform side: they never carry
  * the organization, and the API would not find the account inside one.
  */
-const PlatformSidePaths = ['/api/account/', '/connect/', '/api/app/my-organizations', '/api/app/organization-sign-up'];
+const PlatformSidePaths = ['/api/account/', '/connect/', '/api/app/my-organizations', '/api/app/organization-sign-up', '/api/app/platform/'];
 
 const belongsToPlatformSide = (url: string | undefined) => PlatformSidePaths.some((path) => url?.startsWith(path));
 
